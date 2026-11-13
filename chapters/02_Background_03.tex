@@ -526,7 +526,7 @@ The following sections introduce the two modeling frameworks applied in this the
 
 \subsection{Quasi-Linear Parameter-Varying Models}
 \label{sec:qLPVmodels}
-As described in the previous section, wind turbine dynamics are characterized by nonlinearities due to aerodynamic and structural effects. To leverage extensive existing linear control and estimation frameworks, Linear Parameter-Varying (LPV) models and their generalized form, quasi-LPV (qLPV) models, can be used to represent nonlinear dynamics through a linear structure with time-varying parameters \cite{hoffmann2014survey}. These scheduling parameters capture the nonlinearity while preserving computational efficiency and physical interpretability. In the context of WECS, qLPV modeling enables systematic controller design across the entire operating range of a turbine without requiring full nonlinear computations at each time step.
+As described in the previous section, wind turbine dynamics are characterized by nonlinearities due to aerodynamic and structural effects. To leverage extensive existing linear control and estimation frameworks, Linear Parameter-Varying (LPV) models and their generalized form, quasi-LPV (qLPV) models, can be used to represent nonlinear dynamics through a linear structure with time-varying parameters \cite{hoffmann2014survey}. The qLPV models with scheduling parameters capture the nonlinearity while preserving computational efficiency and physical interpretability. In the context of WECS, qLPV modeling enables systematic controller design across the entire operating range of a turbine without requiring full nonlinear computations at each time step.
 
 \subsubsection{Standard and Velocity-based qLPV Models}
 \label{sec:qLPVmodelTheory}
@@ -883,6 +883,8 @@ Figure~\ref{fig:BlockEDMDEIODMD} shows the inputs and outputs of the EDMD and EI
     \caption{Inputs and outputs of the EDMD and EIODMD models with lifted states $\bm{\varphi}$ based on effective wind speeds $V_{r1}$ and $V_{r2}$ (EDMD) and additional lifting functions (EIODMD).}
     \label{fig:BlockEDMDEIODMD}
 \end{figure}
+%MPCschematicWT.pdf
+
 % {figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}%
 The states used to construct both models are the effective wind speeds acting on the turbines, specifically \( V_{r1} \) and \( V_{r2} \), along with lifted states derived from them. The squares and cubes of the effective wind speeds are utilized as they correspond to aerodynamic force and power dependencies.  The lifted state vector of the AIC scheme's EDMD model is therefore:
 \begin{align*}
@@ -906,45 +908,45 @@ using ODEs, making first-principles-based control strategies more appropriate, w
 %The following section explores the use of the qLPV framework, which leverages known turbine physics for efficient and reliable control design.
 
 \subsection{Model Predictive Control}
-Model Predictive Control (MPC) is an optimization-based control strategy that computes control inputs by repeatedly solving a finite-horizon optimal control problem online, see, e.g., \cite{rawlings2017model}, for a detailed description. At each discrete time step $k$, a sequence of future control inputs is determined by minimizing a cost function $J$ over a prediction horizon of $n_h$ steps, subject to the system dynamics and any state and input constraints. The general MPC problem takes the form:
+Model Predictive Control (MPC) is an optimization-based control strategy that computes control inputs by repeatedly solving a finite-horizon optimal control problem online, see, e.g., \cite{rawlings2017model} for a detailed description. At each discrete time step $k$, a sequence of future control inputs is determined by minimizing a cost function $J$ over a prediction horizon of $n_h$ steps, subject to the system dynamics as well as state and input constraints. The general MPC problem takes the form:
 \begin{equation}\label{eqMPCGeneral}
     \begin{aligned}
         \underset{\bm{U}(k)}{\text{min}}\quad
         J(\bm{U}(k))
         &= \sum\limits_{j=0}^{n_h-1}
         \left(
-        \bm{x}(k+j)^T \bm{Q}\,\bm{x}(k+j)
+        \bm{x}(k+j+1)^T \bm{Q}\,\bm{x}(k+j+1)
         + \bm{u}(k+j)^T \bm{R}\,\bm{u}(k+j)
         \right) \\
-        \text{subject to}\;\;
-        &\bm{x}(k+j+1)
-        = f(\bm{x}(k+j),\bm{u}(k+j)),
-        \;\; j \in \{0,1,\dots,n_h-1\}.
+        &= \bm{X}(k)^T \left(\bm{I}_{n_h} \otimes \bm{Q}\right) \bm{X}(k) + \bm{U}(k)^T \left(\bm{I}_{n_h} \otimes \bm{R}\right) \bm{U}(k) \\
+        \text{subject to}\quad
+        & \bm{x}(k+j+1) = f(\bm{x}(k+j),\bm{u}(k+j)), \\
+        & \bm{x}(k+j+1) \in \mathcal{X}, \quad \bm{u}(k+j) \in \mathcal{U}, \quad j \in \{0,1,\dots,n_h-1\},
     \end{aligned}
 \end{equation}
-where $\bm{x}$ and $\bm{u}$ denote the state and input vectors, $\bm{Q}$ is a positive semi-definite and $\bm{R}$ a positive definite weighting matrix penalizing state deviation and control effort, respectively. The vector $\bm{U}$ contains the values of the input vector at all samples of the prediction horizon and the vector $\bm{X}$ the corresponding state vectors:
+where $\bm{x} \in \mathbb{R}^{n_x}$ and $\bm{u} \in \mathbb{R}^{n_u}$ denote the state and input vectors, $\bm{Q}\in \mathbb{R}^{n_x \times n_x}$ is a positive semi-definite and $\bm{R}\in \mathbb{R}^{n_u \times n_u}$ a positive definite weighting matrix penalizing state deviation and control effort, respectively. In vector formulation, the vector $\bm{U}$ contains the values of the input vector at all samples of the prediction horizon and the vector $\bm{X}$ the corresponding state vectors:
 \begin{align*}
     \bm{U}(k) &= \begin{bmatrix} \bm{u}(k)^T \quad \bm{u}(k+1)^T \quad \ldots \quad  \bm{u}(k+n_h-1)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_u },\\
-    \bm{X}(k) &= \begin{bmatrix} \bm{x}(k)^T \quad \bm{x}(k+1)^T \quad \ldots \quad  \bm{x}(k+n_h-1)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_x }.
+   \bm{X}(k) &= \begin{bmatrix} \bm{x}(k+1)^T \quad \bm{x}(k+2)^T \quad \ldots \quad  \bm{x}(k+n_h)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_x }.
 \end{align*}
 %
-Only the first element of the optimal input sequence is applied, after which the horizon is shifted forward and the problem is solved again, following the receding horizon principle. Therefore, of the calculated values of the horizon only the first sample is directly used, but all values of the horizon of the current control input are stored to be used for a warm start in the next step. The original formulation of MPC, as provided in Equation~\eqref{eqMPCGeneral}, penalizes the amplitude of state and control values. The wind farm MPC controller, as visualized in Figure~ however, aims to minimize the power reference tracking error, instead of the states, as well as the actuator activity, instead of the actuator amplitude. 
+Only the first element of the optimal input sequence is applied, after which the horizon is shifted forward and the problem is solved again, following the receding horizon principle. The complete optimized input trajectory is stored and used as a warm start in the next time step. The original formulation of MPC, as provided in Equation~\eqref{eqMPCGeneral}, penalizes the amplitude of state and control values. The wind farm MPC controller, as visualized in Figure~\ref{figBlockDiagramMPC}, however, aims to minimize the power reference tracking error, instead of the states, as well as the actuator activity, instead of the actuator amplitude. 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.9\textwidth,trim={0 .50cm 0.3cm 0.3cm},clip]{figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}
-    \caption{Block diagram of closed-loop wind farm control in WFSim.}
+    \includegraphics[width=0.95\textwidth,trim={0 .50cm 0.3cm 0.3cm},clip]{figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}
+    \caption[Receding-horizon principle of the wind farm MPC.]{Receding-horizon principle of the wind farm MPC: at time step $k$, the input trajectory $\bm{U}$ is optimized over the prediction horizon $n_h$ to minimize a weighted quadratic cost of the input increments $\Delta\bm{U}$ and the tracking error trajectory $\bm{E}$, formed from the differences $e = P_{\text{ref}} - \hat{P}_{\text{WF}}$.}
     \label{figBlockDiagramMPC}
 \end{figure}
-%
-Hence, the cost function $J$ is formulated based on the tracking error trajectory $\bm{E}(k)$ and the input trajectory $\Delta \bm{U}(k)$ for the $n_h$ sample steps of the prediction horizon:
+% \caption[Schematic visualization of the wind farm MPC]{Schematic visualization of the wind farm MPC: at time step $k$, the input trajectory $\bm{U}$ is optimized over the prediction horizon $n_h$ to minimize a weighted sum of the input increments $\Delta\bm{U}$ and the tracking errors $e = P_{\text{ref}} - \hat{P}_{\text{WF}}$.}
+Hence, the cost function~$J$ is formulated based on the tracking error trajectory~$\bm{E}(k)$ and the input trajectory~$\Delta \bm{U}(k)$ for the $n_h$ sample steps of the prediction horizon:
 \begin{align} \label{eqObjFun1}
     \begin{array}{l} 
-        \underset{\bm{U}(k)}{\text{min }} J(\bm{U}(k)) = \bm{E}(k)^T \bm{Q}\bm{E}(k) +\Delta \bm{U}(k)^T \bm{R} \Delta \bm{U}(k) \\
-        \text{subject to Equation } \eqref{eqLinWF}, \quad   j \in \{0, 1, \dots, n_h-1\}
+        \underset{\bm{U}(k)}{\text{min }} J(\bm{U}(k)) = \bm{E}(k)^T \bm{Q}_{\text{WF}}\bm{E}(k) +\Delta \bm{U}(k)^T \bm{R}_{\text{WF}} \Delta \bm{U}(k) \\
+        \text{subject to Equation } \eqref{eqLinWF}, \;  j \in \{0, 1, \dots, n_h-1\}
     \end{array}
 \end{align}
 %
-with the weighting matrices $\bm{Q}$ and $\bm{R}$. The trajectory of the farm power tracking error $\bm{E}$ is:
+with the weighting matrices $\bm{Q}_{\text{WF}} \in \mathbb{R}^{n_h \times n_h}$ and $\bm{R}_{\text{WF}}\in \mathbb{R}^{n_{h}n_u \times n_{h}n_u}$. Note that no state constraints are used in this thesis. Input constraints are omitted here for brevity, and explained in detail later. The trajectory of the farm power tracking error $\bm{E}$ is:
 \begin{align*}
     \bm{E}(k) = \begin{bmatrix} e(k+1) & e(k+2) & \dots & e(k + n_h) \end{bmatrix}^T \in \mathbb{R}^{n_h },
 \end{align*}
@@ -959,6 +961,4 @@ The change in control inputs $\Delta \bm{U} \in \mathbb{R}^{n_h n_u }$ is calcul
 \end{align*}
 with the vector $\bm{u}(k) \in \mathbb{R}^{n_u }$ containing all control inputs for all turbines at time~$k$.
 
-This baseline MPC scheme is compared with Koopman-based MPC, which is based on wind farm models derived using DMD. Koopman models are used to estimate the effective wind speeds (adaptive AIC) or to predict the farm power directly (WRC-AIC), rather than assuming that the measurements are available. To identify the Koopman models, known physical relationships of the NSE are exploited when choosing the lifted states.
-
-The next chapter describes in detail the setup of the two qLPV wind turbine models used for the wind turbine qLMPC.
+This baseline MPC scheme is compared with Koopman-based MPC, which is based on wind farm models derived using DMD. Koopman models are used to estimate the effective wind speeds (adaptive AIC) or to predict the farm power directly (WRC-AIC) over the length of the prediction horizon. For wind turbines, qLPV models based on physical principals are used for this purpose. The next chapter describes in detail the setup of the two qLPV wind turbine models used for the wind turbine qLMPC.

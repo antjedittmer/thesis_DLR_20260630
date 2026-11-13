@@ -50,8 +50,22 @@ Wind turbine controller design in the above-rated region focuses on smooth power
 \end{figure}
 % \caption[Block diagram of the closed-loop wind turbine control structure with qLMPC replacing the baseline PI controller]{Block diagram of the closed-loop wind turbine control structure with qLMPC (dashed box) replacing the baseline PI controller (solid line)}
 %
+%\begin{figure}[h]
+%    \centering
+%    \subfloat[EDMD, 6th-order model, outputs: estimated wind speeds $\hat{V}_{r1}$ and $\hat{V}_{r2}$]{%
+%        \includegraphics[width=0.6\textwidth, trim=0 0 0 0.1cm, clip]
+%        {figures/Figures_ADi/turbineCtrlBetaMPC1.pdf}}%
+%\\
+%    \subfloat[EIODMD, 21st-order model, outputs: estimated farm power $\hat{P}_\text{WF}$]{%
+%        \includegraphics[width=0.9\textwidth, trim=0 0 0 0.1cm, clip]
+%        {figures/figuresBlockDiagram_IFAC23/MPCschematicWT.pdf}}
+%    \caption{Inputs and outputs of the EDMD and EIODMD models with lifted states $\bm{\varphi}$ based on effective wind speeds $V_{r1}$ and $V_{r2}$ (EDMD) and additional lifting functions (EIODMD).}
+%    \label{fig:BlockMPC}
+%\end{figure}
+%MPCschematicWT.pdf
+%
 Optimal reference signals $r_\beta$ and $r_{T_g}$ for the two actuator states are calculated from the wind speed $V_\infty$. The cost function penalizes the deviation of the actuator signals $\beta_{0,\text{ref}}$ and  $T_{g,\text{ref}}$ from $r_\beta$ and $r_{T_g}$, the changes of the rotor and generator speed, which in the velocity-based form drive the system to a steady state, and the changes in the control inputs. On the qLPV model, this results in smoother power output and reduced tower movement compared to the baseline. DEL reduction is not an explicit objective of the qLMPC design. However, the six evaluation criteria used to compare all control strategies introduced in Section~\ref{subsection: IPCOptCriteria}, i.e., blade, tower base and tower top DEL, power mean and variance, and actuator activity, are also calculated for this controller to enable a direct comparison with the IPC and AALC designs.
-
+%
 In this work, the velocity-based approach from \cite{cisneros2020velocity}, presented in Section~\ref{sec:qLPVmodels} of this thesis, is applied to a model based on the wind turbine model used for qLPV-based MIMO controller design in \cite{Bianchi2007}. The model in \cite{Bianchi2007} contains three turbine states, the slip angle $\theta_s$ and the rotor and generator speed $\omega_r$ and $\omega_{gr}$, as well as the pitch actuator state $\beta_0$. These four states are a subset of the state vector of the extended model Mdl2$^\prime$ in Equation~\eqref{eq:11} and are sufficient to control the power output. Smoother rotor speed and pitch activity also reduce thrust variations and thus, indirectly, tower and blade movement. Hence, for the sake of simplicity, the decision was made to base the qLMPC scheme on a model close to the one in \cite{Bianchi2007} instead of the extended model Mdl2$^\prime$, as the lower model order reduces the size of the optimization problem and thus the computation time. As control inputs, \cite{Bianchi2007} uses the blade pitch command $\beta_{0,\text{ref}}$ and the zero torque speed $\omega_Z$, which is linearly dependent on the generator torque $T_g$. Three modifications are made to this model:
 \begin{enumerate}
     \item The reference generator torque $T_{g,\text{ref}}$ is used as the second control input instead of $\omega_Z$. The reference torque is selected because FAST expects a torque command as input. The optimal trajectory of the reference generator torque $T_{g,\text{ref}}$ over a prediction horizon is calculated based on an optimal reference signal $r_{T_g}$, which is itself calculated from the wind speed.
