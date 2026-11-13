@@ -952,7 +952,7 @@ with the weighting matrices $\bm{Q}_{\text{WF}} \in \mathbb{R}^{n_h \times n_h}$
 \end{align*}
 where the power reference tracking error at time step $k$ on the farm level is calculated as 
 \begin{align*}
-    e(k) = P_{\text{ref}}(k) - P_{\text{WF}}(k). 
+    e(k) = P_{\text{ref}}(k) - \hat{P}_{\text{WF}}(k). 
 \end{align*}
 %
 The change in control inputs $\Delta \bm{U} \in \mathbb{R}^{n_h n_u }$ is calculated as:
@@ -960,5 +960,4 @@ The change in control inputs $\Delta \bm{U} \in \mathbb{R}^{n_h n_u }$ is calcul
     \Delta \bm{U}(k) = \begin{bmatrix} (\bm{u}(k) - \bm{u}(k-1))^T \; (\bm{u}(k+1) - \bm{u}(k))^T \;\ldots\;  (\bm{u}(k+n_h - 1) - \bm{u}(k + n_h - 2))^T \end{bmatrix}^T ,
 \end{align*}
 with the vector $\bm{u}(k) \in \mathbb{R}^{n_u }$ containing all control inputs for all turbines at time~$k$.
-
-This baseline MPC scheme is compared with Koopman-based MPC, which is based on wind farm models derived using DMD. Koopman models are used to estimate the effective wind speeds (adaptive AIC) or to predict the farm power directly (WRC-AIC) over the length of the prediction horizon. For wind turbines, qLPV models based on physical principals are used for this purpose. The next chapter describes in detail the setup of the two qLPV wind turbine models used for the wind turbine qLMPC.
+This baseline MPC scheme is compared with Koopman-based MPC using wind farm models derived with DMD. Koopman models are used to estimate the effective wind speeds (adaptive AIC) or to predict the farm power directly (WRC-AIC) over the length of the prediction horizon. For wind turbines, qLPV models based on physical principles are deployed for this purpose. The next chapter describes in detail the setup of the two qLPV wind turbine models used for the wind turbine qLMPC.
