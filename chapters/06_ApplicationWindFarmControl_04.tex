@@ -208,7 +208,7 @@ Figure~\ref{fig:WFSimFlowAIC} visualizes the data flow of the qLMPC scheme for t
 \begin{figure}[htp]
     \centering
     \includegraphics[width=1\textwidth,trim={0 0cm 0cm 0.3cm},clip]{figures/figuresBlockDiagram_IFAC23/farmCtrl16_P_multVthesis_EDMD.pdf}
-    \caption[Block diagram of WFSim for AIC]{Block diagram of WFSim for AIC with farm control input signals $P_{\text{ref}}$, $P_1$, $P_2$, thrust control signals $C_{T1}^{\prime}$ and $C_{T2}^{\prime}$, freestream wind $V_\infty$ and wind $V_1 = V_{1_m}$. Wind speeds directly in front and behind the $i$-th turbine are $V_{i_1}$ to $V_{i_{n_r}}$ and $V_{i\text{out}_1}$ to $V_{i\text{out}_{n_r}}$. The inputs to the EDMD model (\mlOldBlue) are $C_{T1}^{\prime}$ and $C_{T2}^{\prime}$, its outputs are the effective wind speeds $V_{r1}$ and $V_{r2}$.}
+    \caption[Block diagram of WFSim for AIC]{Block diagram of WFSim for AIC with farm control input signals $P_{\text{ref}}$, $P_1$, $P_2$, thrust control signals $C_{T1}^{\prime}$ and $C_{T2}^{\prime}$, freestream wind $V_\infty$ and wind $V_1 = V_{1_m}$. Wind speeds directly in front and behind the $i$-th turbine are $V_{i_1}$ to $V_{i_{n_r}}$ and $V_{i\text{out}_1}$ to $V_{i\text{out}_{n_r}}$. The inputs to the EDMD model (\mlOldBlueDashed) are $C_{T1}^{\prime}$ and $C_{T2}^{\prime}$, its outputs are the estimated effective wind speeds $\hat{V}_{r1}$ and $\hat{V}_{r2}$.}
     \label{fig:WFSimFlowAIC}
 \end{figure}
 %
@@ -252,7 +252,7 @@ In the closed-loop simulations of this thesis, the controllers do not use the ef
 where $c_{P,i}(\gamma_i)$ is the power scaling factor of WFSim including the yaw-dependent lookup table described in Section~\ref{sec:WindFarmSimulationWFSim}, so that the same estimate is used for the AIC and the WRC-AIC. Since WFSim computes the power from the mean of the cubed wind speeds over the rotor, $\tilde{V}_{ri}$ is the cubic mean of the rotor inflow. For the AIC with zero yaw, it deviates from the effective wind speed by at most 0.003\,m/s; for the WRC-AIC with yaw misalignment and a partially waked downstream rotor, it is on average 0.02\,m/s, i.e., 0.3\%, larger. The effect on the closed-loop results is discussed in Sections~\ref{section:AICWindFarmControl} and~\ref{SimResults}.
 
 
-\subsection{Koopman-Based Identification of qLPV Models}
+\subsection{Koopman-Based Identification of qLPV Models} \label{sec:Koopman-Based Identification of qLPV Models}
 To derive a Koopman-based linear model for predicting the effective wind speeds, open-loop simulations are first performed to generate training data. Before applying EDMD, this data is lifted using nonlinear functions, following the fundamental principles of Koopman operator theory. This section summarizes the model identification procedure using EDMD and its adaptation for data-driven adaptive control. While the Koopman operator and its matrix representation are described in detail in Sections~\ref{KoopmanOperator} and~\ref{KoopmanIdentification}, the concepts are revisited here to establish the connection to the qLPV model utilized in the wind farm MPC algorithm.
 
 \subsubsection{Koopman Matrix Creation}
@@ -292,7 +292,8 @@ Given $n_o$ samples of state and input data collected in simulation runs, the da
 \end{align}
 where the dimension of the combined state and input vector is $n_x + n_w = 4$. To ensure an accurate approximation of the system dynamics, the number of samples must be significantly larger than the dimension of the extended lifted space ($n_\varphi + n_w$). The data must be sufficiently rich, i.e., excite all relevant frequencies and cover the operating range of interest. For the study presented in \cite{dittmer2022data}, a dataset of $n_o = 32987$ samples, first used in \cite{sharan2022Koopman}, was utilized for identification. While this dataset resulted in satisfying performance for the non-adaptive case at constant wind speed discussed in that earlier study, later investigations showed that for changing wind speeds and an adaptive controller, a newly designed excitation signal exciting a wider range of frequencies is beneficial. For the slightly modified study presented here, a dataset of $n_o = 29999$ samples is used. In this dataset, the thrust control signals of both turbines jump independently between random levels in the range 0.5 to 2, each held for 150\,s to 300\,s, i.e., longer than the wake travel time from WT1 to WT2 of roughly 100\,s. Piecewise-constant noise with a standard deviation of 0.05, held for 10\,s, is added, the signals are limited to the range from 0.2 to 2, and their rate is limited to 0.05\,s$^{-1}$. Note that the full thrust signal range of 0.2 to 2 is not used, as the limited range of 0.5 to 2 was found to be sufficient for the selected closed-loop test. If other test cases are added, a training set covering the whole range could be designed. The model for the estimation of the effective wind speeds used in the AIC model is identified from the second sample onwards, so that the start-up of the wake, which also occurs at the beginning of the closed-loop simulations, is included in the data. The farm power prediction model, discussed in Section~\ref{sec:WindFarmLinearMPCforWRC-AIC}, is identified from sample 240 onwards, i.e., after 240\,s at the sampling time of 1\,s, when the initial wake development has settled. This start-up phase, which also occurs at the beginning of the closed-loop simulations, is thus excluded from the identification data of the power prediction.
 
-The extended Koopman matrix $\tilde{\bm{K}}$ is obtained by solving the least-squares problem:
+
+To obtain a square Koopman matrix, the lifted state is extended by the inputs, following \cite{korda2018linear}. Note that the Koopman matrix is by definition square, as the finite-dimensional approximation of the Koopman operator maps the lifted state at time $k$ onto the lifted state at time $k+1$. The extended Koopman matrix $\tilde{\bm{K}}$ is obtained by solving the least-squares problem:
 \begin{align}
     \min_{\tilde{\bm{K}}} \sum_{k=1}^{n_o-1} 
     \left\|  
@@ -426,7 +427,7 @@ In the implementation used in this thesis, the window and batch length is $h = 5
 % add quotes (Zhang, Princeton, adaptive DMD) ,added several samples
 % Differences to Pable: P initialized as 1, so offline identified model is used
 % P is reset to 1 when no update is necessary (tuning knob -> future work to 
-\subsection{qLMPC Design for Thrust Control} 
+\subsection{qLMPC Design for Thrust Control} \label{qLMPC Design for Thrust Control}
 The aim of wind farm control considered here is accurate tracking of a power reference with minimal changes in the control inputs, as discussed, e.g., in \cite{vali2019adjoint, boersma2019constrained}.
 \subsubsection{Model Derivation and Cost Function}
 As mentioned in Section~\ref{Subsection:Windfarmcontrol}, the main difference from the NMPC that ships with WFSim is that the effective wind speeds over the prediction horizon are predicted with a data-driven Koopman model instead of being kept constant. This turns the wind farm model into a qLPV model, as its input matrices depend on the predicted effective wind speeds. The Koopman model is identified with EDMD from data acquired in open-loop WFSim simulations. It uses the two thrust control signals $C_{T1}^{\prime}$ and $C_{T2}^{\prime}$ as inputs and the resulting effective wind speeds as states; the wind speed $V_1$ in front of the first turbine, an additional input in \cite{dittmer2022data}, is not used. Before applying EDMD, the data is extended with nonlinear lifting functions, following the Koopman approach discussed in detail in Section~\ref{KoopmanIdentification}.
@@ -825,7 +826,7 @@ Figure~\ref{fig:BlockDiagramFarm} illustrates the underlying concept for the WRC
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.9\textwidth]{figures/figuresBlockDiagram_IFAC23/farmCtrl17_P_multVthesis_WRCAIC_EIODMD.pdf}
-    \caption[Block diagram of WFSim for WRC-AIC]{Block diagram of WFSim for WRC-AIC with farm control inputs $P_{\text{ref}}$, $P_1$, $P_2$, control signals $C_{T1}^{\prime}$, $C_{T2}^{\prime}$, $\gamma_1$, freestream wind $V_\infty$, and wind $V_1 = V_{1_m}$. Wind speeds directly in front and behind the $i$-th turbine are $V_{i_1}$ to $V_{i_{n_r}}$ and $V_{i\text{out}_1}$ to $V_{i\text{out}_{n_r}}$. The inputs to the EDMD model (\mlOldBlue) are $C_{T1}^{\prime}$ and $C_{T2}^{\prime}$, its outputs are the effective wind speeds $V_{r1}$ and $V_{r2}$. The inputs to the EIODMD model (\mlRed) are $C_{T1}^{\prime}, C_{T2}^{\prime}$, and $\gamma_1$, its output is the farm power $P_{\text{WF}} = P_1 + P_2$.}
+    \caption[Block diagram of WFSim for WRC-AIC]{Block diagram of WFSim for WRC-AIC with farm control inputs $P_{\text{ref}}$, $P_1$, $P_2$, control signals $C_{T1}^{\prime}$, $C_{T2}^{\prime}$, $\gamma_1$, freestream wind $V_\infty$, and wind $V_1 = V_{1_m}$. Wind speeds directly in front and behind the $i$-th turbine are $V_{i_1}$ to $V_{i_{n_r}}$ and $V_{i\text{out}_1}$ to $V_{i\text{out}_{n_r}}$. The inputs to the EDMD model (\mlOldBlueDashed) are $C_{T1}^{\prime}$ and $C_{T2}^{\prime}$, its outputs are the estimated effective wind speeds $\hat{V}_{r1}$ and $\hat{V}_{r2}$. The inputs to the EIODMD model (\mlRedDashDot) are $C_{T1}^{\prime}, C_{T2}^{\prime}$, and $\gamma_1$, its output is the estimated farm power $\hat{P}_{\text{WF}} = P_1 + P_2$.}
     \label{fig:BlockDiagramFarm}
 \end{figure}
 %
@@ -1006,7 +1007,7 @@ Figure~\ref{fig:WRCAICOL_EDMD} shows the new identification dataset in panels~(a
 \end{figure}
 Note that the effective wind speed estimates are not used in the presented WRC-AIC design. However, they are included to demonstrate that, with the carefully designed new datasets, power predictions are as good as or even better than those of the effective wind speeds. Thus, the need for physics-based wind turbine models is eliminated in the presented design. The plots also illustrate the advantage of using the new set of lifted states. As before, the signals of the first and second turbines are depicted in blue and orange, respectively, and the wind farm power is also shown in blue. Estimates obtained with the new linear Koopman model with 21 states are shown as black dashed lines, while those obtained with the old model are shown as gray dashed lines. With the new Koopman matrix, VAF values of at least 85\% are achieved for both datasets and all estimates. The black dashed lines closely follow the blue and orange reference signals. However, when the new datasets are used with the old Koopman matrix from~\cite{dittmer2023koopman}, which includes only six states, considerable discrepancies develop over time between the reference signals and the estimates. This is attributed to the design of the six-state model, which includes the effective wind speeds and their quadratic and cubic terms but no temporal states to capture the evolution of the moving means, unlike the 21-state model, which includes the filtered control signals and the moving means as additional states. This also explains why, somewhat counterintuitively, the VAF values for the shorter verification datasets are higher than those of the identification sets. For the six-state model, apart from the least challenging case, the effective wind speed of the first turbine, for which a VAF value of 90.3\% is achieved, the verification VAF values remain low: 17.7\% for the effective wind speed of the second turbine and 60.6\% for the wind farm power. The VAF values for this comparison are summarized in Table~\ref{tab:WRCModelComparison}, which also includes the closed-loop results and is therefore placed in the section presenting the simulation results obtained with the MPC algorithms in closed loop.
 
-Apart from the above-described datasets, open-loop WFSim simulation results to quantify the effect of yaw misalignment are obtained for a step-sweep of the yaw angle $\gamma_1$ from 0\textdegree{} to 35\textdegree{} with consecutive increases of 5\textdegree{} every 500 samples, resulting in a total of 4000 samples. During this sweep, the thrust control signals are set to their maximum value of 2 and the freestream wind is held constant at 8\,m/s. The four panels in Figure~\ref{fig:OpenLoopResultsCombined} show the resulting longitudinal wind field and the power output of the turbines and farm.
+Apart from the above-described datasets, open-loop WFSim simulation results to quantify the effect of yaw misalignment are obtained for a step-sweep of the yaw angle $\gamma_1$ from 0\textdegree{} to 35\textdegree{} with consecutive increases of 5\textdegree{} every 500 samples, resulting in a total of 4000 samples. During this sweep, the thrust control signals are set to their maximum value of 2 and the freestream wind is held constant at 8\,m/s. The four panels in Figure~\ref{fig:OpenLoopResultsCombined} show the resulting longitudinal wind fields and the power output of the turbines and farm.
 \begin{figure}[htb]
     \centering
         \subfloat[Longitudinal wind field for $\gamma_1$ at 0\textdegree{} and 5\textdegree{}.]{
@@ -1036,10 +1037,10 @@ Figure~\ref{fig:WFSimgamma0} to Figure~\ref{fig:WFSimgamma25} visualizes the sim
 Figure~\ref{fig:PowerPerYaw} shows the steady-state power at the end of each yaw step as a function of the yaw angle $\gamma_1$ for both WFSim and the Gaussian wake model. The power of the upstream turbine (blue) decreases as the yaw angle increases. This reduction is attributed to the reduced effective rotor area facing the wind and the inherent decrease in aerodynamic efficiency during yawed operation. These effects are analyzed in a comparative study of various yaw models \cite{sant2016comparing} and are further supported by recent field evaluations \cite{hulsman2022turbine}. Between 10\textdegree{} and 30\textdegree{}, the WFSim power of the first turbine slightly exceeds the Gaussian wake model prediction.
 
 At farm level, the power increase due to WRC is 10\% in WFSim, compared to 6\% predicted by the Gaussian model. While this difference is non-negligible, the curves remain in close agreement, and both models identify the maximum farm power (green marker) at approximately 20\textdegree{} yaw, within the 5\textdegree{} resolution of the sweep. The matching location of the maximum and the similar curve shapes indicate that the Gaussian wake model is a computationally efficient and reasonable approximation of WFSim for determining the yaw angle in the combined controller, while the effective wind speeds for the thrust control are predicted with the Koopman model.
-
+%
 %\cite{boersma2019constrained}
 % the deduction from the simulated wind fields
-
+%
 \subsubsection{Closed-Loop Results}
 Figure~\ref{fig:ClosedLoopComparison} compares the closed-loop performance of the baseline AIC controller with the two WRC-AIC designs from Section~\ref{qLMPCDesign}, which combine yaw and thrust control.
 \begin{figure}[!tbp]
@@ -1064,7 +1065,7 @@ Figure~\ref{fig:ClosedLoopComparison} compares the closed-loop performance of th
     \caption[Controller comparison Koopman MPC: baseline AIC and the two WRC-AIC algorithms]{Controller comparison Koopman MPC: baseline AIC and the two WRC-AIC algorithms; signals for WT1 (\mlBlue) and WT2 (\mlOrange); objectives tracking error TE and actuator activity AA. Subplots (top to bottom): reference $P_{\text{ref}}$ (\mBlack), farm power $P_{\text{WF}}$ (\mlPurpleDashDot), predicted farm power $P_{\text{WF,est}}$ (\mlPinkDotted), and greedy power $P_{\text{greedy}}$ (\mlGreenDashed); wind speeds $V_\infty$ (\mBlack) and $V_1$ (\mlBlue); thrust $C'_T$; yaw $\gamma$; and effective wind speeds $V_{r1}$ and $V_{r2}$.}
     \label{fig:ClosedLoopComparison}
 \end{figure}
-
+%
 The predicted farm power $P_{\text{WF,est}}$ is the estimate from $\hat{K}_2$ for the optimal inputs of the respective sample. It is the first element of the prediction trajectory, shown at the sample of the resulting farm power. The effective wind speeds are not estimated, as they are not used by the controller. The captions give the TE, the actuator activity multiplied by 1000 for easier readability ($1000\cdot$AA), and the VAF value of $P_{\text{WF,est}}$ for the plotted interval from $k = 500$ on. The weighting parameters are for all algorithms set to $Q = 10^{-4}$ and $R = 10^{-6}$. The weights on the changes of the control inputs are $R_{u1} = R_{u2} = 1$ for the thrust control signals and $R_{u3} = 0.1$ for the yaw angle in degrees, to keep the yaw changes roughly in the same order of magnitude as the thrust changes. Both TE and AA are computed as mean values over the evaluation period, with the AA including the respective weighting factors and a small penalty of $10^{-3}$ on the yaw angle. This penalty is not included in the QP for now, but is meant to indicate that less yaw misalignment is preferred.
 %
 The controllers are tasked with tracking a power reference signal, defined as:
@@ -1078,25 +1079,21 @@ Figure~\ref{fig:CLbaseline} shows the performance of the baseline AIC scheme wit
 In Figure~\ref{fig:CLbaseline}, with the thrust coefficient as the only actuator, the farm power initially exceeds the greedy power when the reference demands it. However, it falls back to the greedy power once the increased wind speed deficit from the first turbine's higher thrust reaches the second turbine. In Figure~\ref{fig:CLMPC1}, the yaw angle is increased when the reference exceeds the greedy power, which reduces the tracking error by a factor of 1.8, from 118\,kW to 65.3\,kW, for the time samples from 500 to 1200. 
 In Figure~\ref{fig:CLMPC2}, the tracking error is further reduced to 27.8\,kW by including the yaw angle as a third control input, i.e., by a factor of 2.3 compared with the prescribed yaw.
 
-Similar to the adaptive AIC, the improved tracking performance comes at the cost of higher actuator activity: from sample 500 on, the AA of both WRC-AIC designs is more than twice that of the baseline AIC. 
-The TE is calculated as in Equation~\eqref{eq:TE}. For the AA, Equation~\eqref{eq:AA} is extended by the yaw angle changes $\Delta\gamma_i$ and the absolute yaw angles $\gamma_i$, in degrees:
+The TE is calculated as in Equation~\eqref{eq:TE}. For the AA, Equation~\eqref{eq:AA} is extended by the yaw angle changes $\Delta\gamma_i$ and, with a small weight to account for the strain caused by yaw misalignment, the absolute yaw angles $\gamma_i$, both in degrees:
 \begin{equation}
     \text{AA} = \frac{1}{n_\text{eval}-1}\sum_{k=k_0+1}^{n_\text{sim}} \sum_{i=1}^{n_{\text{WT}}} \Big( \left|\Delta C_{Ti}^\prime(k)\right| + 0.05 \left|\Delta \gamma_i(k)\right| \Big) + \frac{10^{-3}}{n_{\text{WT}}\, n_\text{eval}}\sum_{k=k_0}^{n_\text{sim}}\sum_{i=1}^{n_{\text{WT}}} \left|\gamma_i(k)\right|,
 \end{equation}
 with $k_0 = 500$ and $n_\text{eval} = n_\text{sim} - k_0 + 1$.
+%
+As for the adaptive AIC, the improved tracking comes at the cost of higher actuator activity: the AA of both WRC-AIC designs is more than twice that of the baseline AIC. The AIC with static yaw changes the thrust less than the joint WRC-AIC, but operates at a larger yaw angle, so that the joint WRC-AIC has the lower AA due to the yaw angle term. To assess the effect of the input features and the moving means, the analysis is repeated with a Koopman model with only the six lifted states used in \cite{dittmer2023koopman}, i.e., the effective wind speeds, their squares and cubes. The results are summarized in Table~\ref{tab:WRCModelComparison}. The state matrix of the six-state model has two eigenvalues close to 1, the largest with an absolute value of 1.0002, and its open-loop simulations drift over the long datasets, resulting in VAF values of 0 for the identification dataset and between 17.7\% and 90.3\% for the verification dataset. In closed loop, where the prediction starts at every sample from the estimated effective wind speeds and only covers the horizon of 10 samples, the six-state model still performs reasonably well. However, the 21-state model reduces both the tracking error and the actuator activity for all three controllers, e.g., for the WRC-AIC from 36.9\,kW to 27.8\,kW and from $20.8 \cdot 10^{-3}$ to $15.6 \cdot 10^{-3}$. As discussed before, this model has one eigenvalue at 1 because of the bias state. The second largest eigenvalue of this discrete model is 0.9985, so the 21-state system is stable. 
 
-s is expected, as the AA includes the yaw rate and, with a small weight of $10^{-3}$, the yaw angle itself, since yaw misalignment adds strain on the turbine. The AIC with static yaw changes the thrust less than the joint WRC-AIC, but operates at a larger yaw angle; with the yaw angle term, the joint WRC-AIC therefore also has the lower AA.
-
-To assess the effect of the input features and the moving means, the analysis is repeated with a Koopman model with only the six lifted states used in \cite{dittmer2023koopman}, i.e., the effective wind speeds, their squares and cubes.
-
-
-Table~\ref{tab:WRCModelComparison} summarizes the discussed WRC-AIC algorithms for the model with six lifted states and the 21-state model. The state matrix of the six-state model has two eigenvalues close to 1, the largest with an absolute value of 1.0002, and its open-loop simulations drift over the long datasets, resulting in VAF values of 0 for the identification dataset and between 17.7\% and 90.3\% for the verification dataset. In closed loop, where the prediction starts at every sample from the estimated effective wind speeds and only covers the horizon of 10 samples, the six-state model still performs reasonably well. However, the 21-state model reduces both the tracking error and the actuator activity for all three controllers, e.g., for the WRC-AIC from 36.9\,kW to 27.8\,kW and from $20.8 \cdot 10^{-3}$ to $15.6 \cdot 10^{-3}$. As discussed before, this model has one eigenvalue at 1 because of the bias state. The second largest eigenvalue of this discrete model is 0.9985, so the 21-state system is stable.
-
-
+The Koopman-based WRC-AIC MPC thus coordinates yaw and thrust to overcome the wake-induced limitations of AIC alone. The following section summarizes the results and limitations.
+%
+%
 % Created by writeWRCModelTable (mainGeneratePlotThesis) on 2026-10-31
 \begin{table}[htbp]
     \centering
-    \caption[Input-only Koopman power models of the WRC-AIC]{Input-only Koopman power models of the WRC-AIC: VAF values of the effective wind speeds $V_{r1}$, $V_{r2}$ and farm power $P_{\text{WF}}$ for the identification and verification data, largest eigenvalue magnitude of $A$, and closed-loop tracking error TE and actuator activity AA from 500\,s onward (as in Figure~\ref{fig:ClosedLoopComparison}) and, in brackets, from sample 240 onward.}
+    \caption[Koopman-based MPC models for WRC-AIC.]{Koopman-based MPC models for WRC-AIC: VAF of $V_{r1}$, $V_{r2}$, and $P_{\text{WF}}$ (identification/verification data), largest eigenvalue magnitude of $A$, and TE and AA from $k = 500$ (as in Figure~\ref{fig:ClosedLoopComparison}), in brackets from $k = 240$}
     \label{tab:WRCModelComparison}
     \begin{tabular}{p{3.2cm} l l}
         \toprule
@@ -1120,11 +1117,9 @@ Table~\ref{tab:WRCModelComparison} summarizes the discussed WRC-AIC algorithms f
         \bottomrule
     \end{tabular}
 \end{table}
-
+%
 %\input{figures/figures_IFAC23/tab_WRC_ModelComparison}
-
-
-These results show that the Koopman-based WRC-AIC MPC effectively coordinates yaw and thrust to overcome the wake-induced limitations of AIC alone. The following section concludes the chapter by summarizing the main results and discussing the limitations and future research directions for Koopman-based wind farm control.
+%These results show that the Koopman-based WRC-AIC MPC effectively coordinates yaw and thrust to overcome the wake-induced limitations of AIC alone. The following section concludes the chapter by summarizing the main results and discussing the limitations and future research directions for Koopman-based wind farm control.
 
 
 \section{Conclusions}

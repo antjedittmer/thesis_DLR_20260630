@@ -470,9 +470,10 @@ For closed-loop wind farm control, turbine control inputs are set to minimize th
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.7\textwidth,trim={0 0cm 0cm 0.01cm},clip]{figures/figDirETC/farmCtrl10_PandUr.pdf}
-    \caption{Block diagram of closed-loop wind farm control in WFSim}
+    \caption{Block diagram of closed-loop wind farm control in WFSim.}
     \label{figBlockDiagramFarm}
 \end{figure}
+%{figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}%
 
 The wind farm layout and turbine parameters used in this study are consistent with those in \cite{sharan2022Koopman}, \cite{dittmer2022data}, and \cite{dittmer2023koopman}, upon which this thesis is based.
 
@@ -821,17 +822,17 @@ For EIODMD, data from $n_o$ samples containing the measured state, input, and ou
     \end{bmatrix} \in \mathbb{R}^{(n_x+n_y)\times (n_o-1)}.
 \end{align}
 %
-The matrices $\bm{A}_{\hat{K}}, \bm{B}_{\hat{K}}, \bm{C}_{\hat{K}}$, and $\bm{D}_{\hat{K}}$ can be obtained by solving the optimization problem:
+The matrices $\bm{A}_{\hat{K}}, \bm{B}_{\hat{K}}, \bm{C}_{\hat{K}}$, and $\bm{D}_{\hat{K}}$ can be obtained by solving the optimization problem
 \begin{equation}
-    \min_{\hat{K}} \sum_{k=1}^{n_{o}-1} \left\Vert \begin{bmatrix}
+    \min_{\hat{K}_{\text{EIODMD}}} \sum_{k=1}^{n_{o}-1} \left\Vert \begin{bmatrix}
         \bm{\varphi}(k+1)\\ \bm{y}(k)
-    \end{bmatrix} - \hat{K} \begin{bmatrix}
+    \end{bmatrix} - \hat{K}_{\text{EIODMD}} \begin{bmatrix}
         \bm{\varphi}(k)\\ \bm{w}(k)
     \end{bmatrix} \right\Vert_{2}^{2} \label{eq:ApproxKalman}
 \end{equation}
-with the Koopman matrix defined as:
+with the Koopman matrix of the EIODMD defined as
 \begin{align*}
-    \hat{K} = \begin{bmatrix}
+    \hat{K}_{\text{EIODMD}} = \begin{bmatrix}
         \bm{A}_{\hat{K}} & \bm{B}_{\hat{K}}\\ 
         \bm{C}_{\hat{K}} & \bm{D}_{\hat{K}} 
     \end{bmatrix} \in \mathbb{R}^{(n_g + n_y) \times (n_g + n_w)}.
@@ -849,48 +850,40 @@ The lifting functions are applied to data from the matrices $\bm{X}_{\text{EIODM
     \end{bmatrix} \in \mathbb{R}^{(n_g + n_y) \times (n_o - 1)}. \label{eq:Lplus}
 \end{align}
 %
-The optimization problem \eqref{eq:ApproxKalman} is reformulated as:
-\[
-\min_{\hat{K}} \left\Vert \bm{G}_{+} - \hat{K} \bm{G}_w \right\Vert_{F}^{2},
-\]
-where \( \left\Vert \cdot \right\Vert_{F} \) denotes the Frobenius norm. The analytical solution to this linear least squares problem is:
+The optimization problem \eqref{eq:ApproxKalman} is reformulated as the linear least-squares problem
 \begin{align*}
-    \hat{K} = \bm{G}_{+} \bm{G}_w^{\dagger},
+    \min_{\hat{K}_{\text{EIODMD}}} \left\Vert \bm{G}_{+} - \hat{K}_{\text{EIODMD}} \bm{G}_w \right\Vert_{F}^{2} \quad \Rightarrow \quad \hat{K}_{\text{EIODMD}} = \bm{G}_{+} \bm{G}_w^{\dagger},
 \end{align*}
-where \( ^{\dagger} \) denotes the Moore–Penrose pseudoinverse. For EDMD, only the upper part of the Koopman matrix \( \hat{K} \), denoted as \( \hat{K}_u \), which contains the system and input matrices, is used:
-\begin{align}
-    \hat{K}_u = \begin{bmatrix} \bm{A}_{\hat{K}} & \bm{B}_{\hat{K}} \end{bmatrix}.
-\end{align}
-This matrix can be derived from the following problem:
+with the Frobenius norm $\left\Vert \cdot \right\Vert_{F}$ and the Moore-Penrose pseudoinverse $(\cdot)^{\dagger}$. The EDMD matrix $\hat{K}_{\text{EDMD}}$ is derived from the problem
 \begin{equation}
-    \min_{\hat{K}_u} \sum_{k=1}^{n_{o}-1} \left\Vert
-    \bm{\varphi}(k+1) - \hat{K}_u
+    \min_{\hat{K}_{\text{EDMD}}} \sum_{k=1}^{n_{o}-1} \left\Vert
+    \bm{\varphi}(k+1) - \hat{K}_{\text{EDMD}}
     \begin{bmatrix}
         \bm{\varphi}(k)\\ \bm{w}_u(k)
     \end{bmatrix}
     \right\Vert_{2}^{2}
     \label{eq:ApproxKalmanEDMD}
 \end{equation}
-with the corresponding solution:
+with the corresponding solution
 \begin{align*}
-    \hat{K}_u = \bm{G}_{+,u} \bm{G}_{w,u}^{\dagger},
+    \hat{K}_{\text{EDMD}} = \bm{G}_{+,u} \bm{G}_{w,u}^{\dagger} = \begin{bmatrix} \bm{A}_{\hat{K}} & \bm{B}_{\hat{K}} \end{bmatrix} \in \mathbb{R}^{n_g\times (n_g + n_w)},
 \end{align*}
-where \( \bm{G}_{+,u} \) is the upper part of the matrix \( \bm{G}_{+} \), as defined in Equation~\eqref{eq:Lplus}, i.e., the concatenation of samples of the vector \( \bm{\varphi} \) at different time steps. The input is denoted \( \bm{w}_u \), as it differs from the input used for EIODMD. The matrix $\bm G_{w,u}$ is built from $\bm\varphi$ and $\bm w_u$.
+where $\bm{G}_{+,u}$ is the upper part of the matrix $\bm{G}_{+}$, as defined in Equation~\eqref{eq:Lplus}, i.e., the concatenation of samples of the vector $\bm{\varphi}$ at different time steps. The input is denoted $\bm{w}_u$, as it differs from the input used for EIODMD. The matrix $\bm{G}_{w,u}$ is built from $\bm{\varphi}$ and $\bm{w}_u$. Note that the Koopman operator is square and that $\hat{K}_{\text{EDMD}}$ is not square but rectangular, as it also contains the input matrix; following \cite{korda2018linear}, it is nevertheless referred to as a Koopman matrix in this thesis. The relation to the square Koopman matrix of an extended state including the inputs is discussed in Section~\ref{sec:Koopman-Based Identification of qLPV Models}.
 %
 Figure~\ref{fig:BlockEDMDEIODMD} shows the inputs and outputs of the EDMD and EIODMD models.
 \begin{figure}[h]
     \centering
-    \subfloat[EDMD]{%
+    \subfloat[EDMD, 6th-order model, outputs: estimated wind speeds $\hat{V}_{r1}$ and $\hat{V}_{r2}$]{%
         \includegraphics[width=0.35\textwidth, trim=0 0 0 0.5cm, clip]
         {figures/figuresBlockDiagram_IFAC23/farm1_OL2.pdf}}%
     \hspace{0.05\textwidth}
-    \subfloat[EIODMD]{%
+    \subfloat[EIODMD, 21st-order model, outputs: estimated farm power $\hat{P}_\text{WF}$]{%
         \includegraphics[width=0.35\textwidth, trim=0 0 0 0.55cm, clip]
         {figures/figuresBlockDiagram_IFAC23/EIODMD.pdf}}
-    \caption{Inputs and outputs of the EDMD and EIODMD models with lifted states $\bm{\varphi}$ based on effective wind speeds $V_{r1}$ and $V_{r2}$.}
+    \caption{Inputs and outputs of the EDMD and EIODMD models with lifted states $\bm{\varphi}$ based on effective wind speeds $V_{r1}$ and $V_{r2}$ (EDMD) and additional lifting functions (EIODMD).}
     \label{fig:BlockEDMDEIODMD}
 \end{figure}
-%
+% {figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}%
 The states used to construct both models are the effective wind speeds acting on the turbines, specifically \( V_{r1} \) and \( V_{r2} \), along with lifted states derived from them. The squares and cubes of the effective wind speeds are utilized as they correspond to aerodynamic force and power dependencies.  The lifted state vector of the AIC scheme's EDMD model is therefore:
 \begin{align*}
     \bm{\varphi} = [V_{r1} \quad V_{r2} \quad V^2_{r1} \quad V^2_{r2} \quad  V^3_{r1} \quad V^3_{r2}]^T \in \mathbb{R}^6.
@@ -923,10 +916,10 @@ Model Predictive Control (MPC) is an optimization-based control strategy that co
         \bm{x}(k+j)^T \bm{Q}\,\bm{x}(k+j)
         + \bm{u}(k+j)^T \bm{R}\,\bm{u}(k+j)
         \right) \\
-        \text{subject to}\quad
+        \text{subject to}\;\;
         &\bm{x}(k+j+1)
-        = f(\bm{x}(k+j),\bm{u}(k+j)),\\
-        &\qquad j \in \{0,1,\dots,n_h-1\}.
+        = f(\bm{x}(k+j),\bm{u}(k+j)),
+        \;\; j \in \{0,1,\dots,n_h-1\}.
     \end{aligned}
 \end{equation}
 where $\bm{x}$ and $\bm{u}$ denote the state and input vectors, $\bm{Q}$ is a positive semi-definite and $\bm{R}$ a positive definite weighting matrix penalizing state deviation and control effort, respectively. The vector $\bm{U}$ contains the values of the input vector at all samples of the prediction horizon and the vector $\bm{X}$ the corresponding state vectors:
@@ -935,9 +928,15 @@ where $\bm{x}$ and $\bm{u}$ denote the state and input vectors, $\bm{Q}$ is a po
     \bm{X}(k) &= \begin{bmatrix} \bm{x}(k)^T \quad \bm{x}(k+1)^T \quad \ldots \quad  \bm{x}(k+n_h-1)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_x }.
 \end{align*}
 %
-Only the first element of the optimal input sequence is applied, after which the horizon is shifted forward and the problem is solved again, following the receding horizon principle. Therefore, of the calculated values of the horizon only the first sample is directly used, but all values of the horizon of the current control input are stored to be used for a warm start in the next step.
-
-The original formulation of MPC, as provided in Equation~\eqref{eqMPCGeneral}, penalizes the amplitude of state and control values. The wind farm MPC controller, however, aims to minimize the power reference tracking error, instead of the states, as well as the actuator activity, instead of the actuator amplitude. Hence, the cost function $J$ is formulated based on the tracking error trajectory $\bm{E}(k)$ and the input trajectory $\Delta \bm{U}(k)$ for the $n_h$ sample steps of the prediction horizon:
+Only the first element of the optimal input sequence is applied, after which the horizon is shifted forward and the problem is solved again, following the receding horizon principle. Therefore, of the calculated values of the horizon only the first sample is directly used, but all values of the horizon of the current control input are stored to be used for a warm start in the next step. The original formulation of MPC, as provided in Equation~\eqref{eqMPCGeneral}, penalizes the amplitude of state and control values. The wind farm MPC controller, as visualized in Figure~ however, aims to minimize the power reference tracking error, instead of the states, as well as the actuator activity, instead of the actuator amplitude. 
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth,trim={0 .50cm 0.3cm 0.3cm},clip]{figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}
+    \caption{Block diagram of closed-loop wind farm control in WFSim.}
+    \label{figBlockDiagramMPC}
+\end{figure}
+%
+Hence, the cost function $J$ is formulated based on the tracking error trajectory $\bm{E}(k)$ and the input trajectory $\Delta \bm{U}(k)$ for the $n_h$ sample steps of the prediction horizon:
 \begin{align} \label{eqObjFun1}
     \begin{array}{l} 
         \underset{\bm{U}(k)}{\text{min }} J(\bm{U}(k)) = \bm{E}(k)^T \bm{Q}\bm{E}(k) +\Delta \bm{U}(k)^T \bm{R} \Delta \bm{U}(k) \\
@@ -954,12 +953,12 @@ where the power reference tracking error at time step $k$ on the farm level is c
     e(k) = P_{\text{ref}}(k) - P_{\text{WF}}(k). 
 \end{align*}
 %
-The change in control inputs $\Delta \bm{U}$ is calculated as:
+The change in control inputs $\Delta \bm{U} \in \mathbb{R}^{n_h n_u }$ is calculated as:
 \begin{align*}
-    \Delta \bm{U}(k) = \begin{bmatrix} (\bm{u}(k) - \bm{u}(k-1))^T \;\; (\bm{u}(k+1) - \bm{u}(k))^T \;\;\ldots\;\;  (\bm{u}(k+n_h - 1) - \bm{u}(k + n_h - 2))^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_u },
+    \Delta \bm{U}(k) = \begin{bmatrix} (\bm{u}(k) - \bm{u}(k-1))^T \; (\bm{u}(k+1) - \bm{u}(k))^T \;\ldots\;  (\bm{u}(k+n_h - 1) - \bm{u}(k + n_h - 2))^T \end{bmatrix}^T ,
 \end{align*}
 with the vector $\bm{u}(k) \in \mathbb{R}^{n_u }$ containing all control inputs for all turbines at time~$k$.
 
-This baseline MPC scheme is compared with Koopman-based MPC, i.e., an MPC based on a linear wind farm model derived using DMD. Koopman models are used to estimate the effective wind speeds (adaptive AIC) or to predict the farm power directly (WRC-AIC), rather than assuming that the measurements are available. To identify the Koopman models, known physical relationships of the NSE are exploited when choosing the lifted states.
+This baseline MPC scheme is compared with Koopman-based MPC, which is based on wind farm models derived using DMD. Koopman models are used to estimate the effective wind speeds (adaptive AIC) or to predict the farm power directly (WRC-AIC), rather than assuming that the measurements are available. To identify the Koopman models, known physical relationships of the NSE are exploited when choosing the lifted states.
 
 The next chapter describes in detail the setup of the two qLPV wind turbine models used for the wind turbine qLMPC.
