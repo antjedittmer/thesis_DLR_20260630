@@ -32,13 +32,13 @@ Figure~\ref{fig:WFSimFlow}(a) presents the WFSim program structure diagram for a
 \begin{figure}[ht]
     \centering
     \subfloat[Original program structure]{
-        \begin{minipage}[b]{0.495\textwidth}
-            \includegraphics[width=\textwidth, trim=0mm 5mm 29.5mm 0.1mm, clip]{figures/figuresBlockDiagram_IFAC23/FlowchartInitCtrlPlant_1.eps}
+        \begin{minipage}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth, trim=0mm 0mm 0mm 0.mm, clip]{figures/figuresBlockDiagram_IFAC23/FlowchartInitCtrlPlant_1.eps}
         \end{minipage}
-    } %\hfill 
+    } \hfill 
     \subfloat[Modified program structure]{
-        \begin{minipage}[b]{0.495\textwidth}
-            \includegraphics[width=\textwidth, trim=0mm 5mm 29.5mm 0.1mm, clip]{figures/figuresBlockDiagram_IFAC23/FlowchartInitCtrlPlant_2.eps}
+        \begin{minipage}[b]{0.45\textwidth}
+            \includegraphics[width=\textwidth, trim=0mm 0mm 0mm 0mm, clip]{figures/figuresBlockDiagram_IFAC23/FlowchartInitCtrlPlant_2.eps}
         \end{minipage}
     }
     \caption[WFSim program structure diagram.]{WFSim program structure diagram. Initialization, wind farm model, and controller functions are enclosed in black, blue, and red boxes, respectively. Modified functions in (b) are highlighted in black, blue, and red within their respective sections, and functions added for Koopman MPC are indicated in bold.}
@@ -888,13 +888,15 @@ The feature vector
 together with the lifted state used for EDMD,
 \begin{equation}
     \bm{\varphi}_{\text{EDMD}} = [\bm{x}^T \;\; (\bm{x}^2)^T \;\; (\bm{x}^3)^T]^T \in \mathbb{R}^{6}, \quad \text{with} \quad \bm{x} = [V_{r1} \;\; V_{r2}]^T,
+    \label{eq:EDMD}
 \end{equation}
 forms a new, extended lifted state. The lifted state and the output for Extended Input-Output DMD (EIODMD) are
 %
 \begin{equation}
     \bm{\varphi}_{\text{EIODMD}}= [\bm{w}^T \quad  \bm{\varphi}_{\text{EDMD}}^T \quad d_{\text{bias}}]^T \in \mathbb{R}^{21}, \quad \text{and} \quad \bm{y}(k) = P_{\text{WF}}(k).
+     \label{eq:EIODMD}
 \end{equation}
-%
+%  \ref{eq:EDMD},  \ref{eq:EIODMD}
 The bias state $d_{\text{bias}} = 1$ adds a constant offset to the state and output equations, corresponding to the intercept in linear regression. For simplicity, the new lifted state is named $\bm{\varphi} = \bm{\varphi}_{\text{EIODMD}}$ in this chapter.
 
 The model is built in two steps. First, a control-affine model is identified with EIODMD, with the lifted effective wind speeds $\bm{\varphi}_{\text{EDMD}}$ as states, the farm power as output, and the feature vector $\bm{w}$, the bias, and the control signals $\bm{u}$ as inputs. Its rows for the lifted effective wind speeds and for the output are linear in $\bm{w}$ and $\bm{u}$ and are therefore taken over unchanged into the linear model, in which the features become states. Second, the rows of the additional states are set up: the rows of the filtered control signals, Equation~\eqref{eq:FiltInputs}, of the moving means, Equation~\eqref{eq:MovingMeans}, and of the bias state are known and set to their filter dynamics. Only the propagation of the nonlinear features $g_1$, $g_2$, $a_1$, $a_c$ and of the products $\bm{M}_{g,\text{mean}}$ is approximated linearly; these rows are identified by least squares from the identification data, with the feature states and the control signals as regressors. The resulting linear model
@@ -1100,7 +1102,7 @@ The Koopman-based WRC-AIC MPC thus coordinates yaw and thrust to overcome the wa
         \toprule
         Model & Criterion & Value \\
         \midrule
-        \multirow{6}{=}{6 states}
+        \multirow{6}{=}{6 states from Equation~\ref{eq:EDMD}}
         & VAF $V_{r1}$ / $V_{r2}$ / $P_{\text{WF}}$ (\%), Id.  & 0.0 / 0.0 / 0.0 \\
         & VAF $V_{r1}$ / $V_{r2}$ / $P_{\text{WF}}$ (\%), Val. & 90.3 / 17.7 / 60.6 \\
         & $\max|\lambda(A)|$                                   & 1.0002 \\
@@ -1108,7 +1110,7 @@ The Koopman-based WRC-AIC MPC thus coordinates yaw and thrust to overcome the wa
         & TE (kW) / AA ($10^{-3}$), AIC static yaw            & 72.0 / 20.3 \; (70.5 / 17.7) \\
         & TE (kW) / AA ($10^{-3}$), WRC-AIC                   & 36.9 / 20.8 \; (32.6 / 21.1) \\
         \midrule
-        \multirow{6}{=}{21 states}
+        \multirow{6}{=}{21 states from Equation~\ref{eq:EIODMD}}
         & VAF $V_{r1}$ / $V_{r2}$ / $P_{\text{WF}}$ (\%), Id.  & 96.1 / 91.7 / 86.7 \\
         & VAF $V_{r1}$ / $V_{r2}$ / $P_{\text{WF}}$ (\%), Val. & 93.4 / 85.3 / 85.5 \\
         & $\max|\lambda(A)|$                                   & 0.9985 \\
@@ -1117,7 +1119,7 @@ The Koopman-based WRC-AIC MPC thus coordinates yaw and thrust to overcome the wa
         & TE (kW) / AA ($10^{-3}$), WRC-AIC                   & 27.8 / 15.6 \; (29.7 / 15.0) \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table},   
 %
 %\input{figures/figures_IFAC23/tab_WRC_ModelComparison}
 %These results show that the Koopman-based WRC-AIC MPC effectively coordinates yaw and thrust to overcome the wake-induced limitations of AIC alone. The following section concludes the chapter by summarizing the main results and discussing the limitations and future research directions for Koopman-based wind farm control.
