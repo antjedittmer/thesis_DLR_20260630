@@ -1,4 +1,4 @@
-\chapter{Background} \label{sec:Background}
+\chapter{Background} \label{sec:Background} \thispagestyle{empty}
 
 Simulations can only evaluate the effects of different control algorithms meaningfully if the underlying simulation models reasonably resemble reality. This background chapter provides an overview of the physical models used to describe the behavior of wind in Section~\ref{sec:Wind} and wind turbines in Section~\ref{sec:WindTurbines}. The interaction of wind turbines in farms via wake effects is described in Section~\ref{sec:WakeModels}. Baseline control schemes for both wind turbines and wind farms, against which the designs in this thesis are evaluated, are also presented in these sections. Section~\ref{sec:Control-Theoretic Background} presents the mathematical foundations of the two modeling frameworks used in this thesis, i.e., qLPV for wind turbines and Koopman for wind farms, followed by the MPC framework applied to both.
 
@@ -144,13 +144,13 @@ In this work, the power controller available within TU Delft's FASTTool \cite{mu
 
 \subsubsection{Generator Torque Control}
 
-In Regions I\,1/2 and II, the generator torque is governed by the so-called $k\omega^2$ control law, which is implemented as a tabulated function of the generator speed $\omega_g$. In Region~I\,1/2, the start-up phase just above the cut-in wind speed, see Figure~\ref{fig:WindREgion}, a multiplication factor is applied to compute the reference generator torque $T_{g,\text{ref}}$. In most of Region~II, an optimal factor $K^*$ is multiplied by the square of the rotational speed.
+In Region~II, the generator torque is governed by the so-called $k\omega^2$ control law, which is implemented as a tabulated function of the generator speed $\omega_g$. In Region~I\,1/2, the start-up phase just above the cut-in wind speed, see Figure~\ref{fig:WindREgion}, the reference generator torque $T_{g,\text{ref}}$ increases linearly with the generator speed up to the $k\omega^2$ curve. In most of Region~II, an optimal factor $K^*$ is multiplied by the square of the rotational speed.
 
 The upper portion of Region II, just below the rated wind speed, is referred to as Region~II\,1/2. In this transition zone, a smooth linear interpolation is applied up to the rated rotational speed. This ensures a seamless transition within Region~II while also maintaining compliance with noise emission regulations and limiting excessive mechanical loads. These controller settings, originally defined in \cite{jonkman2009definition}, have been implemented without modifications in \cite{mulders2020wind}, preserving both the algorithmic structure and parameter values.
 
 \subsubsection{Blade Pitch Control} 
 
-In Region III, the collective pitch control strategy relies on a scheduled PI controller, where the proportional and integral gains, $K_P(\omega_g)$ and $K_I(\omega_g)$, are dynamically adjusted based on the generator speed. This adaptive gain scheduling enhances the tracking of the maximum allowable rotor speed. The gain values used in this implementation remain unchanged from those provided in the original FASTTool repository.
+In Region III, the collective pitch control strategy relies on a scheduled PI controller, where the proportional and integral gains, $K_P(\beta)$ and $K_I(\beta)$, are dynamically adjusted based on the blade pitch angle. This gain scheduling compensates for the increasing sensitivity of the aerodynamic power to the pitch angle, $\partial P/\partial \beta$, with increasing wind speed. The gain values used in this implementation remain unchanged from those provided in the original FASTTool repository.
 
 The derivation of these gains follows from \cite{jonkman2009definition}. The difference between the aerodynamic torque $T_r$ and the generator torque $T_g$, with the latter multiplied by the gear ratio $N_g$, is equal to the product of drivetrain inertia $J_{s}$ and the rotor acceleration $\Delta \dot{\omega}_r$:
 
@@ -249,7 +249,7 @@ Table \ref{tab:WFModels} provides an overview of analytical wind farm models and
                 \toprule
                 Analytical Model/Software & Language & Flow Type & Fidelity & Computational Effort\\
                 \midrule
-                Jensen Park &  & \multirow{3}{3cm}{Static 2D parametric} & \multirow{3}{2cm}{Low} & \multirow{3}{3cm}{Seconds}\\
+                Jensen Park &  & \multirow{3}{3cm}{Static parametric} & \multirow{3}{2cm}{Low} & \multirow{3}{3cm}{Seconds}\\
                 Frandsen & Analytic &  &  & \\
                 \textbf{Bastankhah Gaussian} &  &  &  & \\
                 \midrule
@@ -259,8 +259,8 @@ Table \ref{tab:WFModels} provides an overview of analytical wind farm models and
                 \textbf{WFSim} & MATLAB & 2D-NSE & \multirow{2}{2cm}{Medium} & \multirow{2}{3cm}{Minutes to hours}\\
                 FAST.Farm & Fortran & DWM/3D-NSE &  & \\
                 \midrule
-                SOWFA  &  \multirow{3}{2cm}{Fortran} & \multirow{3}{2cm}{LES/3D-NSE} & \multirow{3}{2cm}{High} & \multirow{3}{3cm}{Hours to days}\\
-                PALM & & & &\\
+                SOWFA  & C++ (OpenFOAM) & \multirow{3}{2cm}{LES/3D-NSE} & \multirow{3}{2cm}{High} & \multirow{3}{3cm}{Hours to days}\\
+                PALM & \multirow{2}{2cm}{Fortran} & & &\\
                 EULAG  & & &  &\\
                 \bottomrule
             \end{tabular}
@@ -347,7 +347,7 @@ The wake deflection centerline $\delta_i$ for the far-wake region with $x > x_{0
 \]
 with:
 \[
-K_{\text{ln}}= \ln\left( \frac{(1+\sqrt{c_T })(1.6\sqrt{\frac{8\sigma_{yi}\sigma_{zi}}{D_r^{2} \cos(\gamma_i)}}-\sqrt{c_T })}{(1-\sqrt{c_T })(1.6\sqrt{\frac{8{\sigma_{yi} \sigma_{zi}}}{D_r^{2} \cos(\gamma_i) }}+\sqrt{c_T })} \right)
+K_{\text{ln}}= \ln\left( \frac{(1.6+\sqrt{c_T })(1.6\sqrt{\frac{8\sigma_{yi}\sigma_{zi}}{D_r^{2} \cos(\gamma_i)}}-\sqrt{c_T })}{(1.6-\sqrt{c_T })(1.6\sqrt{\frac{8{\sigma_{yi} \sigma_{zi}}}{D_r^{2} \cos(\gamma_i) }}+\sqrt{c_T })} \right)
 \]
 and wake expansion coefficients $b_y$ and $b_z$ for lateral and vertical wake expansions. The wake expansions $\sigma_{yi}$ and $\sigma_{zi}$ are:
 \[
@@ -356,13 +356,13 @@ and wake expansion coefficients $b_y$ and $b_z$ for lateral and vertical wake ex
 \]
 The far-wake velocity deficit, and consequently the wind speed at a downstream turbine, is calculated using the Gaussian wake model:
 \[
-V_i = V_{i-1}(1 - (1- K_C)e^{-0.5((y-\delta_i)/\sigma_{yi})^2} e^{-0.5((z-z_h)/\sigma_{zi})^2})
+V_{i+1} = V_{i}(1 - (1- K_C)e^{-0.5((y-\delta_i)/\sigma_{yi})^2} e^{-0.5((z-z_h)/\sigma_{zi})^2})
 \]
 where:
 \[
 K_C = \sqrt{1-\frac{c_T \cos(\gamma_i)}{8(\sigma_{yi} \sigma_{zi}/D_r^2)}}
 \]
-and $V_0 = V_{\infty}$, i.e., for the first turbine, $V_1 = V_{\infty}$. Note that the model gives the velocity deficit relative to the freestream wind. Applying it to the wind speed $V_{i-1}$ in front of the upstream turbine is a simplified superposition for turbines in a row.
+and $V_1 = V_{\infty}$ for the first turbine. Here, $x = x_{i+1}-x_i$ is the downstream distance from turbine $i$ to turbine $i+1$. Note that the model gives the velocity deficit relative to the freestream wind. Applying it to the wind speed $V_{i}$ in front of the upstream turbine is a simplified superposition for turbines in a row.
 The turbine power output is then calculated as:
 \[
 P_i(\bm{a}_i,\bm{\gamma}_i) = \frac{1}{2} \rho_a A_r c_{P}(a_i,\gamma_i)(V_{i}(\bm{a}_{i-1},\bm{\gamma}_{i-1}) \cos(\gamma_i))^3
@@ -685,7 +685,7 @@ Figure~\ref{fig:koopman-diagram} visualizes the concept of a Koopman operator ap
 \begin{figure}[htb]
     \centering
     \includegraphics[width=0.82\textwidth, trim=0cm 0cm 0cm 0cm, clip]{figures/figuresBlockDiagram_IFAC23/KoopmanDiagram.pdf}
-    \caption{Block diagram of the nonlinear system, lifting function, and linear Koopman operator propagation for an unforced system (adapted from \cite{brunton2016koopman}).} 
+  \caption{Block diagram of the finite-dimensional nonlinear system, lifting function, and infinite-dimensional linear Koopman operator propagation for an unforced system (adapted from \cite{brunton2016koopman}).}
     \label{fig:koopman-diagram}
 \end{figure}
 The solid arrows show the main process flow. The dashed arcs indicate that the original states can be reconstructed from the lifted states and dash-dotted arrows represent the states' links to previous and future states.
@@ -704,7 +704,7 @@ evolves according to the extended dynamics
 \begin{align} \label{eq:KoopStateForced}
     \bm{x}_w(k+1) = \tilde{F}_w(\bm{x}(k), \bm{w}(k)) = \begin{bmatrix} F_w(\bm{x}(k), \bm{w}(k)) \\ S(\bm{w}(k)) \end{bmatrix} = \begin{bmatrix} \bm{x}(k+1) \\ \bm{w}(k+1) \end{bmatrix},
 \end{align}
-where $F_w$ defines the state transition and the input sequence is moved forward by the shift operator $S$, defined by $S\left( (\bm{w}(k))_{k=1}^\infty \right) = (\bm{w}(k+1))_{k=1}^\infty$. The augmented flow map $\tilde{F}_w$ captures both the state transitions and the evolution of the exogenous signal.
+where $F_w$ defines the state transition and the input sequence is moved forward by the shift operator $S$, defined by $S(\bm{w}(k)) = \bm{w}(k+1)$. The augmented flow map $\tilde{F}_w$ captures both the state transitions and the evolution of the exogenous signal.
 
 The Koopman operator acts on the lifted states $\bm{\varphi}_w$ within the function space of the lifting function $g$. In practice, this infinite-dimensional operator is approximated by a finite-dimensional Koopman matrix 
 \begin{align*}
@@ -866,7 +866,7 @@ with the Frobenius norm $\left\Vert \cdot \right\Vert_{F}$ and the Moore-Penrose
 \end{equation}
 with the corresponding solution
 \begin{align*}
-    \hat{K}_{\text{EDMD}} = \bm{G}_{+,u} \bm{G}_{w,u}^{\dagger} = \begin{bmatrix} \bm{A}_{\hat{K}} & \bm{B}_{\hat{K}} \end{bmatrix} \in \mathbb{R}^{n_g\times (n_g + n_w)},
+    \hat{K}_{\text{EDMD}} = \bm{G}_{+,u} \bm{G}_{w,u}^{\dagger} = \begin{bmatrix} \bm{A}_{\hat{K}} & \bm{B}_{\hat{K}} \end{bmatrix} \in \mathbb{R}^{n_g\times (n_g + n_{w_u})},
 \end{align*}
 where $\bm{G}_{+,u}$ is the upper part of the matrix $\bm{G}_{+}$, as defined in Equation~\eqref{eq:Lplus}, i.e., the concatenation of samples of the vector $\bm{\varphi}$ at different time steps. The input is denoted $\bm{w}_u$, as it differs from the input used for EIODMD. The matrix $\bm{G}_{w,u}$ is built from $\bm{\varphi}$ and $\bm{w}_u$. Note that the Koopman operator is square and that $\hat{K}_{\text{EDMD}}$ is not square but rectangular, as it also contains the input matrix; following \cite{korda2018linear}, it is nevertheless referred to as a Koopman matrix in this thesis. The relation to the square Koopman matrix of an extended state including the inputs is discussed in Section~\ref{sec:Koopman-Based Identification of qLPV Models}.
 %
@@ -927,7 +927,7 @@ Model Predictive Control (MPC) is an optimization-based control strategy that co
 where $\bm{x} \in \mathbb{R}^{n_x}$ and $\bm{u} \in \mathbb{R}^{n_u}$ denote the state and input vectors, $\bm{Q}\in \mathbb{R}^{n_x \times n_x}$ is a positive semi-definite and $\bm{R}\in \mathbb{R}^{n_u \times n_u}$ a positive definite weighting matrix penalizing state deviation and control effort, respectively. In vector formulation, the vector $\bm{U}$ contains the values of the input vector at all samples of the prediction horizon and the vector $\bm{X}$ the corresponding state vectors:
 \begin{align*}
     \bm{U}(k) &= \begin{bmatrix} \bm{u}(k)^T \quad \bm{u}(k+1)^T \quad \ldots \quad  \bm{u}(k+n_h-1)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_u },\\
-   \bm{X}(k) &= \begin{bmatrix} \bm{x}(k+1)^T \quad \bm{x}(k+2)^T \quad \ldots \quad  \bm{x}(k+n_h)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_x }.
+    \bm{X}(k) &= \begin{bmatrix} \bm{x}(k+1)^T \quad \bm{x}(k+2)^T \quad \ldots \quad  \bm{x}(k+n_h)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_x }.
 \end{align*}
 %
 Only the first element of the optimal input sequence is applied, after which the horizon is shifted forward and the problem is solved again, following the receding horizon principle. The complete optimized input trajectory is stored and used as a warm start in the next time step. The original formulation of MPC, as provided in Equation~\eqref{eqMPCGeneral}, penalizes the amplitude of state and control values. The wind farm MPC controller, as visualized in Figure~\ref{figBlockDiagramMPC}, however, aims to minimize the power reference tracking error, instead of the states, as well as the actuator activity, instead of the actuator amplitude. 
