@@ -1,0 +1,54 @@
+% ch4_KDgains_Claude.tex: suggested replacements for the three passages of
+% 04_WindTurbineControl_02_notBold.tex on the gains that are not used (K_D,IPC, K_I,TEFC and K_D,TEFC).
+% Snippets for copying, not meant to be \input as a whole. Changed text is shown in blue (\claude),
+% "% OLD:" gives the text to be replaced. The line numbers are those of 2026-12-29.
+%
+% Reasons for the change:
+% - K_D,TEFC: the old run started at 0.00107 and only tried values from 0.0011 to 0.0021, so it does not
+%   show that the optimum is close to zero. The repeated test (scan from -0.1 to 0.8, fminsearch from
+%   K_D = 0 with an initial step of 0.1, then fmincon) gives K_D,TEFC = 0.19 with K_P,TEFC = 0.52.
+% - K_D,IPC: the pitch activity (mean absolute pitch rate) is 1.6 to 1.7 times that of the PI, not
+%   "almost twice". The factors of 1.7 to 1.9 compared the increases over the baseline.
+%
+% Values (18 m/s, 8 deg/s, with fade-in; worst blade DEL m = 8 and tower base DEL m = 3 from 66 s,
+% change to the baseline, without -> with the additional gain; wind field A: optimization set,
+% B: Eigene_Wind_Dateien, C: TurbKlasseAnewSeed):
+%   K_D,IPC  = 0.147: A -20.6 -> -22.9 %, tower -1.1 -> -0.9 %, pitch activity x 1.62
+%                     B -20.1 -> -21.7 %, tower +3.4 -> +3.5 %, pitch activity x 1.68
+%                     C -18.8 -> -20.4 %, tower -0.7 -> -0.2 %, pitch activity x 1.58
+%   K_I,TEFC = 0.160: A -22.7 -> -22.8 %, tower -1.0 -> -1.0 %, pitch activity x 0.91, flap activity x 1.13
+%   K_D,TEFC = 0.191: A -22.7 -> -24.6 %, tower -1.0 -> -0.1 %, pitch activity x 1.00, flap activity x 1.72
+%                     B -22.4 -> -22.7 %, tower +3.3 -> +4.5 %
+%                     C -18.0 -> -20.3 %, tower -0.1 ->  0.0 %
+% Source: Combined-IPC-TEFC-for-Load-Reduction-of-Wind-Turbines, commit f9be7c2,
+% Main/Results_IPC_PI_RateLimitOpt/FadeIn/RL08_IPC_KD_*, RL08_TEF_KPKI_*, RL08_TEF_KPKD_*.
+\providecommand{\claude}[1]{\textcolor{blue}{#1}}
+
+% ---------------------------------------------------------------------------------------------------
+% 1. Line 710 (choice of PI instead of PID)
+% OLD: Furthermore, a joint optimization including a derivative gain, see Section~\ref{subsection:
+%      IPCOptCriteria}, reduced the blade DEL by only 2.3 percentage points more, at almost twice the
+%      pitch activity, which would increase actuator wear.
+Furthermore, a joint optimization including a derivative gain, see Section~\ref{subsection: IPCOptCriteria}, reduced the blade DEL by only \claude{1.6 to 2.3 percentage points more on three wind fields, at 1.6 to 1.7 times the pitch activity}, which would increase actuator wear.
+
+% ---------------------------------------------------------------------------------------------------
+% 2. Line 774 (first step of the IPC optimization, second sentence of the \item)
+% OLD: A joint optimization including the derivative gain, tried for a pitch rate limit of
+%      8\textdegree/s, resulted in $K_{\text{D,IPC}} = 0.15$ and a blade DEL reduction 2.3 percentage
+%      points higher, but almost twice the pitch activity; therefore only PI controllers are used.
+A joint optimization including the derivative gain, tried for a pitch rate limit of 8\textdegree/s, resulted in $K_{\text{D,IPC}} = 0.15$ and a blade DEL reduction 2.3 percentage points higher, but \claude{1.6 times the pitch activity. On two further wind fields, the blade DEL reduction was 1.6 and 1.7 percentage points higher, at 1.7 and 1.6 times the pitch activity. Therefore,} only PI controllers are used.
+
+% ---------------------------------------------------------------------------------------------------
+% 3. Line 1014 (AALC optimization, first \item). The tests of K_I,TEFC and K_D,TEFC were run with the
+%    IPC gains of the second step (0.08 and 0.67), not with those of the first step (0.62 and 0.32).
+%    They are therefore moved to a paragraph after the list (3b).
+% 3a. In the \item
+% OLD: The integral and derivative gains of the TEFC, $K_{\text{I,TEFC}}$ and $K_{\text{D,TEFC}}$, are
+%      set to zero; a joint optimization of $K_{\text{D,TEFC}}$ resulted in a value close to zero
+%      ($K_{\text{D,TEFC}} = 0.002$) without a noticeable decrease of the cost. A TEF integral gain would
+%      shift the low-frequency control effort at 1P from the pitch to the flaps. It would lower the pitch
+%      activity but raise the flap activity, for a negligible blade DEL gain. It was therefore not used.
+The integral and derivative gains of the TEFC, $K_{\text{I,TEFC}}$ and $K_{\text{D,TEFC}}$, are set to zero\claude{, as discussed below}.
+
+% 3b. New paragraph after \end{enumerate} and before "Below rated, the three gains are optimized ..."
+\claude{The two omitted TEFC gains were each tested in a joint optimization with $K_{\text{P,TEFC}}$, with the IPC gains fixed at the values resulting from the second step. An integral gain ($K_{\text{I,TEFC}} = 0.16$) shifts the low-frequency control effort at 1P from the pitch to the flaps. It lowers the pitch activity by 9\% but raises the flap activity by 13\%, for a negligible additional blade DEL reduction of 0.1 percentage points. A derivative gain ($K_{\text{D,TEFC}} = 0.19$, with $K_{\text{P,TEFC}} = 0.52$) reduced the blade DEL by a further 0.3 to 2.3 percentage points on three wind fields without additional pitch activity. However, it increased the tower base DEL by 0.2 to 1.2 percentage points and, on the optimization wind field, the flap activity by 72\%. Both gains were therefore not used.}
