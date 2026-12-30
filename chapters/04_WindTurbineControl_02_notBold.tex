@@ -1,4 +1,4 @@
-\chapter{Wind Turbine Control}  \label{sec:Application to Wind Turbine Control4} 
+\chapter{Wind Turbine Control}  \label{sec:Application to Wind Turbine Control4} \thispagestyle{empty}
 Modern megawatt wind turbines are both speed-controlled and pitch-controlled \cite{pao2011control,mulders2018delft, elkodama2023control}. Controllers and their parameters are often fine-tuned to
 fit not only a specific wind turbine type but also individual turbines, taking into account factors
 such as manufacturing and installation variations, including rotor blade weight imbalances and
@@ -41,17 +41,29 @@ The results for the qLMPC applied to the qLPV model presented in Chapter~\ref{se
 %The results for the qLMPC controller have been published in \cite{dittmer2021velocity}, and the AALC control strategy in \cite{dittmer2024combined}.
 
 \section{qLMPC Design and Application}\label{sec:quasiLPVMPCDesign} 
-Wind turbine controller design in the above-rated region focuses on smooth power control and in the below-rated region on power optimization, as described in \cite{Bianchi2007}. The proposed MIMO qLMPC uses two control inputs, the collective pitch command $\beta_{0,\text{ref}}$ and the generator torque reference $T_{g,\text{ref}}$. The baseline controller consists of two SISO controllers, one for generator torque and one for blade pitch control, see Section~\ref{sec:WindTurbineControl}. These can be replaced by a MIMO qLMPC controller, see Figure~\ref{fig:BlockMPC}. 
+Wind turbine controller design in the above-rated region focuses on smooth power control and in the below-rated region on power optimization, as described in \cite{Bianchi2007}. The proposed MIMO qLMPC uses two control inputs, the collective pitch command $\beta_{0,\text{ref}}$ and the generator torque reference $T_{g,\text{ref}}$. The baseline controller consists of two SISO controllers, one for generator torque and one for blade pitch control, see Section~\ref{sec:WindTurbineControl}. These can be replaced by a MIMO qLMPC controller, see Figure~\ref{fig:BlockMPC}. Optimal reference signals $r_\beta$ and $r_{T_g}$ for the two actuator states are calculated from the wind speed $V_\infty$. Figure~\ref{figMPCWT_schematic} shows the receding-horizon principle of the qLMPC.
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.7\textwidth,trim={0 0cm 0cm 0.1cm},clip]{figures/Figures_ADi/turbineCtrlBetaMPC1.pdf}
-    \caption[Block diagram of qLMPC replacing the baseline PI controller]{Block diagram of qLMPC replacing the baseline PI controller: the baseline gain-scheduled pitch controller $PI_{GS}(\omega_g)$ and torque controller $k\omega_g^2$ (solid boxes) are replaced by the qLMPC (dashed box). Based on the measured generator speed $\omega_g$ and the estimated wind speed~$\hat{V}_\infty$, it sets the collective pitch reference $\beta_{0,\text{ref}}$ and the generator torque reference $T_{g,\text{ref}}$.}   
+    \includegraphics[width=0.65\textwidth,trim={0cm 0cm 0cm 0.cm},clip]{figures/Figures_ADi/turbineCtrlBetaMPC1.pdf}
+    \caption[Block diagram of qLMPC replacing the baseline PI controller]{Block diagram of qLMPC replacing the baseline PI controller: the baseline gain-scheduled pitch controller $PI_{GS}(\omega_g)$ and torque controller $k\omega_g^2$ (solid boxes) are replaced by the qLMPC (dashed box). Based on the measured generator speed $\omega_g$ and the estimated wind speed~$\hat{V}_\infty$, it sets the collective pitch reference $\beta_{0,\text{ref}}$ and the generator torque reference $T_{g,\text{ref}}$.}       
     \label{fig:BlockMPC}
 \end{figure}
-% \caption[Block diagram of the closed-loop wind turbine control structure with qLMPC replacing the baseline PI controller]{Block diagram of the closed-loop wind turbine control structure with qLMPC (dashed box) replacing the baseline PI controller (solid line)}
 %
-Optimal reference signals $r_\beta$ and $r_{T_g}$ for the two actuator states are calculated from the wind speed $V_\infty$. The cost function penalizes the deviation of the actuator signals $\beta_{0,\text{ref}}$ and  $T_{g,\text{ref}}$ from $r_\beta$ and $r_{T_g}$, the changes of the rotor and generator speed, which in the velocity-based form drive the system to a steady state, and the changes in the control inputs. On the qLPV model, this results in smoother power output and reduced tower movement compared to the baseline. DEL reduction is not an explicit objective of the qLMPC design. However, the six evaluation criteria used to compare all control strategies introduced in Section~\ref{subsection: IPCOptCriteria}, i.e., blade, tower base and tower top DEL, power mean and variance, and actuator activity, are also calculated for this controller to enable a direct comparison with the IPC and AALC designs.
-
+\begin{figure}[htb]
+    \centering
+    % \subfloat[Block diagram\label{figMPCWT_block}]{%
+        %    \includegraphics[width=0.7\textwidth,trim={0 0cm 0cm 0.1cm},clip]{figures/Figures_ADi/turbineCtrlBetaMPC1.pdf}}\\[2ex]
+    \subfloat[Generator torque\label{figMPCWT_torque}]{%
+        \includegraphics[width=0.49\textwidth,trim={0 0cm 0cm 0.4cm},clip] {figures/figuresBlockDiagram_IFAC23/MPCschematicWTtorque.pdf}}\hfill
+    \subfloat[Collective pitch angle\label{figMPCWT_pitch}]{%
+        \includegraphics[width=0.49\textwidth,trim={0 0cm 0cm 0.4cm},clip]{figures/figuresBlockDiagram_IFAC23/MPCschematicWTpitch.pdf}}
+    %\caption[Wind turbine qLMPC scheme]{Wind turbine qLMPC scheme: (a) block diagram, (b) generator torque and (c) collective pitch angle with reference \lgRef, measured output \lgMeas, predicted output \lgPred, past input \lgPast\ and optimized input \lgOpt.}
+    %\label{fig:BlockMPC2}
+    \caption[Receding-horizon principle of the wind turbine qLMPC.]{Receding-horizon principle of the wind turbine qLMPC: at time step $k$, the generator torque and pitch angle reference trajectories are optimized over the prediction horizon $n_h$ to minimize a weighted quadratic cost; shown are reference \lgRef, measured output \lgMeas, predicted output \lgPred, past input \lgPast\ and optimized input \lgOpt.}
+    \label{figMPCWT_schematic}
+\end{figure}
+The cost function penalizes the deviation of the actuator signals $\beta_{0,\text{ref}}$ and  $T_{g,\text{ref}}$ from $r_\beta$ and $r_{T_g}$, the changes of the rotor and generator speed, which in the velocity-based form drive the system to a steady state, and the changes in the control inputs. On the qLPV model, this results in smoother power output and reduced tower movement compared to the baseline. DEL reduction is not an explicit objective of the qLMPC design. However, the six evaluation criteria used to compare all control strategies introduced in Section~\ref{subsection: IPCOptCriteria}, i.e., blade, tower base and tower top DEL, power mean and variance, and actuator activity, are also calculated for this controller to enable a direct comparison with the IPC and AALC designs.
+%
 In this work, the velocity-based approach from \cite{cisneros2020velocity}, presented in Section~\ref{sec:qLPVmodels} of this thesis, is applied to a model based on the wind turbine model used for qLPV-based MIMO controller design in \cite{Bianchi2007}. The model in \cite{Bianchi2007} contains three turbine states, the slip angle $\theta_s$ and the rotor and generator speed $\omega_r$ and $\omega_{gr}$, as well as the pitch actuator state $\beta_0$. These four states are a subset of the state vector of the extended model Mdl2$^\prime$ in Equation~\eqref{eq:11} and are sufficient to control the power output. Smoother rotor speed and pitch activity also reduce thrust variations and thus, indirectly, tower and blade movement. Hence, for the sake of simplicity, the decision was made to base the qLMPC scheme on a model close to the one in \cite{Bianchi2007} instead of the extended model Mdl2$^\prime$, as the lower model order reduces the size of the optimization problem and thus the computation time. As control inputs, \cite{Bianchi2007} uses the blade pitch command $\beta_{0,\text{ref}}$ and the zero torque speed $\omega_Z$, which is linearly dependent on the generator torque $T_g$. Three modifications are made to this model:
 \begin{enumerate}
     \item The reference generator torque $T_{g,\text{ref}}$ is used as the second control input instead of $\omega_Z$. The reference torque is selected because FAST expects a torque command as input. The optimal trajectory of the reference generator torque $T_{g,\text{ref}}$ over a prediction horizon is calculated based on an optimal reference signal $r_{T_g}$, which is itself calculated from the wind speed.
@@ -103,7 +115,7 @@ with the state vector $\bm{x}_{\text{MPC}}$ and output vector $\bm{y}_{\text{MPC
     \bm{\rho}_\Rho = [V_{\infty} \quad \beta_0 \quad \omega_{r}]^T \in \mathbb{R}^{3 \times 1}.
 \end{equation}
 At the current time step, the measured or estimated values are used. Over the prediction horizon, $\omega_r$ and $\beta_0$ are taken from the predicted trajectories of the previous optimization step, while $V_{\infty}$ is held constant. Although the control scheme is velocity-based, i.e., based on state derivatives or, in discrete time, state differences, the scheduling parameters are taken in their original non-derivative form. This is because partial derivatives such as \( \partial T_r / \partial \omega_r \), \( \partial T_r / \partial \beta_0 \), and \( \partial T_r / \partial V_{\infty} \) are functions of the current physical states, not of their time derivatives.
-
+%
 The matrices depend on the physical parameters described in Section~\ref{sec:MechanicalAerodynamicSubsystemModel} and can be set up from Equations~\eqref{eq:NLDyn1} to~\eqref{eq:NLDyn5}:
 \begin{equation}
     \begin{aligned}
@@ -254,35 +266,29 @@ Additionally, the actuator commands are applied with a delay of one sample, whic
 %\needspace{12\baselineskip}
 With this, the discrete state at step $k+1$ is calculated as:
 \begin{equation} \label{eq:FinalStateSpace}
-    \begin{aligned}
-        \begin{bmatrix}
-            \bm{y}_{\text{MPC}}(k+1) \\
-            \Delta \bm{x}_{\text{MPC}}(k+1) \\
-            \Delta V_{\infty}(k+1) \\
-            \Delta \bm{u}_{\text{Mdl}^\prime}(k)
-        \end{bmatrix}
-        &=
-        \underbrace{\begin{bmatrix}
-                \bm{I}_{2\times2} & \bm{A}_{d,y}(\bm{\rho}_\Rho) & \bm{B}_{d,y,V}(\bm{\rho}_\Rho) & \bm{B}_{d,y,u}(\bm{\rho}_\Rho) \\
-                \bm{0}_{5\times2} & \bm{A}_{d}(\bm{\rho}_\Rho) & \bm{B}_{d,V}(\bm{\rho}_\Rho) & \bm{B}_{d,u}(\bm{\rho}_\Rho) \\
-                \bm{0}_{1\times2} & \bm{0}_{1\times5} & 0 & \bm{0}_{1\times2} \\
-                \bm{0}_{2\times2} & \bm{0}_{2\times5} & \bm{0}_{2\times1} & \bm{0}_{2\times2}
-        \end{bmatrix}}_{\bm{A}_{\text{MPC}^\prime}}
-        \underbrace{\begin{bmatrix}
-                \bm{y}_{\text{MPC}}(k) \\
-                \Delta \bm{x}_{\text{MPC}}(k) \\
-                \Delta V_{\infty}(k) \\
-                \Delta \bm{u}_{\text{Mdl}^\prime}(k-1)
-        \end{bmatrix}}_{\bm{x}_{\text{MPC}^\prime}(k)} \\
-        &\quad +
-        \underbrace{\begin{bmatrix}
-                \bm{0}_{2\times2} \\
-                \bm{0}_{5\times2} \\
-                \bm{0}_{1\times2} \\
-                \bm{I}_{2\times2}
-        \end{bmatrix}}_{\bm{B}_{\text{MPC}^\prime}}
-        \Delta \bm{u}_{\text{Mdl}^\prime}(k),
-    \end{aligned}
+    \setlength{\arraycolsep}{2pt}
+    \bm{x}_{\text{MPC}^\prime}(k+1)
+    =
+    \underbrace{\begin{bmatrix}
+            \bm{I}_{2\times2} & \bm{A}_{d,y}(\bm{\rho}_\Rho) & \bm{B}_{d,y,V}(\bm{\rho}_\Rho) & \bm{B}_{d,y,u}(\bm{\rho}_\Rho) \\
+            \bm{0}_{5\times2} & \bm{A}_{d}(\bm{\rho}_\Rho) & \bm{B}_{d,V}(\bm{\rho}_\Rho) & \bm{B}_{d,u}(\bm{\rho}_\Rho) \\
+            \bm{0}_{1\times2} & \bm{0}_{1\times5} & 0 & \bm{0}_{1\times2} \\
+            \bm{0}_{2\times2} & \bm{0}_{2\times5} & \bm{0}_{2\times1} & \bm{0}_{2\times2}
+    \end{bmatrix}}_{\bm{A}_{\text{MPC}^\prime}}
+    \underbrace{\begin{bmatrix}
+            \bm{y}_{\text{MPC}}(k) \\
+            \Delta \bm{x}_{\text{MPC}}(k) \\
+            \Delta V_{\infty}(k) \\
+            \Delta \bm{u}_{\text{Mdl}^\prime}(k\!-\!1)
+    \end{bmatrix}}_{\bm{x}_{\text{MPC}^\prime}(k)}
+    +
+    \underbrace{\begin{bmatrix}
+            \bm{0}_{2\times2} \\
+            \bm{0}_{5\times2} \\
+            \bm{0}_{1\times2} \\
+            \bm{I}_{2\times2}
+    \end{bmatrix}}_{\bm{B}_{\text{MPC}^\prime}}
+    \Delta \bm{u}_{\text{Mdl}^\prime}(k),
 \end{equation}
 with the system matrix $\bm{A}_{\text{MPC}^\prime} \in \mathbb{R}^{10 \times 10}$, the input matrix $\bm{B}_{\text{MPC}^\prime} \in \mathbb{R}^{10 \times 2}$ and the state vector $\bm{x}_{\text{MPC}^\prime}$ given in Equation~\eqref{eq:stateMPC}.
 The control increment $\Delta\bm{u}_{\text{Mdl}^\prime}$ acts on the plant one sample later, reflecting the one-sample delay of the actuator commands. As before, $\Delta V_{\infty}(k+1) = 0$, so that the wind speed is constant over the prediction horizon. The new state vector is hence
@@ -339,7 +345,7 @@ The constrained optimization problem to be solved in each sample can be formulat
     \end{array}
 \end{align}
 where the optimization is carried out over the future input trajectory $\Delta\bm{U}(k)$ defined below, and $\Delta\bm{u}_{\text{min}}$ and $\Delta\bm{u}_{\text{max}}$ denote the rate limits of the control inputs, specified below. The reference vector $\bm{r}_{\text{MPC}^\prime}$ is given in Equation~\eqref{eq:steadystatevec}, where the first two elements correspond to the desired generator torque and blade pitch and the other eight elements are set to zero.
-
+%
 The weighting matrices \( \bm{Q}_{\text{WT}} \), \( \bm{R}_{\text{WT}} \), and \( \bm{P}_{\text{WT}} \) are diagonal matrices with the following values on their diagonals to penalize the state vector in Equation~\eqref{eq:stateMPC}:
 \begin{align}
     \bm{q}_{\text{WT,diag}} &= [1 \quad 10000 \quad 0 \quad 1000 \quad 1000 \quad 0 \quad 0 \quad 0 \quad 0 \quad 0]^T \in \mathbb{R}^{10 \times 1}, \\
@@ -376,7 +382,7 @@ where the superscript $0$ denotes the initial scheduling trajectory of the curre
 with $\bm{X}_{k-1,\,10(j-1)+m}$ denoting the $m$-th element of the $j$-th state vector stacked in $\bm{X}_{k-1}$, i.e., of the state predicted for sample $k-1+j$, which is the predicted pitch angle $\beta_0$ for $m = 2$ and the predicted rotor speed change $\Delta\omega_r$ for $m = 4$. The pitch angle is thus taken directly from the predicted actuator state, the rotor speed is obtained by accumulating the predicted increments, and the wind speed is held constant.
 
 For the controller initialization at $k = 0$, no previous prediction is available, so the current values of the scheduling parameters are kept constant over the whole trajectory, resulting in $\bm{\Rho}_0^0 = \bm{1}_{n_h} \otimes \bm{\rho}_{\Rho}(0)$. Based on this `frozen' scheduling parameter trajectory, an optimal control input trajectory can be calculated for Equation~\eqref{eq:ObjFunWT}. From the resulting predicted state trajectory, a new scheduling parameter trajectory $\bm{\Rho}_k^{1}$ is calculated with $\tilde{\bm{H}}$. This could be repeated until convergence is achieved, i.e., $\bm{\Rho}_k^{l-1} = \bm{\Rho}_k^l$ at the $l$-th iteration of the optimization. In practice, the number of iterations is limited to guarantee the availability of a control signal within the controller sampling time. In \cite{hespe2021convergence}, the convergence to an optimal trajectory is discussed: it is shown that guaranteeing convergence comes at the price of a high number of iterations and hence longer computation times. However, the suboptimal solutions that are reached after a few iterations are shown to be satisfactory for practical implementations. In this study, only one iteration is performed per controller sample, and the scheduling trajectory is refined from sample to sample instead.
-
+%
 The matrices \( \bm{\Lambda} \in \mathbb{R}^{10n_h \times 10}\) and \( \bm{S} \in \mathbb{R}^{10n_h \times 2n_h} \) needed to calculate the optimal future control inputs are constructed by multiplication and concatenation of the system and input matrices from Equation~\eqref{eq:FinalStateSpace} as follows:
 \begin{equation} \label{eq:nearlyToeplitzMat}
     \begin{aligned}
@@ -457,7 +463,7 @@ This can be written in matrix form as follows:
     \end{bmatrix} \Delta \bm{U} \leq
     \begin{bmatrix}
         \Delta \bm{U}_{\text{max}} \\
-        -\Delta \bm{U}_{\text{min}}\end{bmatrix},
+        -\Delta \bm{U}_{\text{min}}\end{bmatrix}.
 \end{align*}
 As the cost function is quadratic in $\Delta \bm{U}$ for a given scheduling trajectory, the QP is formulated around $\Delta \bm{U}^l = \bm{0}$, i.e., $\Delta \tilde{\bm{U}} = \Delta \bm{U}$, and the rate limits apply directly to $\Delta \tilde{\bm{U}}$. This allows reformulating the optimization problem from Equation~\eqref{eq:ObjFunWT} as
 \begin{equation} \label{eq:ObjFunWTQP}
@@ -527,10 +533,11 @@ with the tower top fore-aft displacement $x_t$ and velocity $\dot{x}_t$ and the 
 \end{equation*}
 As the absolute rotor speed is now contained in the state vector, it is taken directly from the shifted prediction for the scheduling trajectory. The continuous-time model is discretized exactly with a zero-order hold, as the truncated series expansion diverges for controller sample times larger than the actuator time constants. The tower states are estimated from the measured tower top fore-aft acceleration by leaky integration with a corner frequency of 0.02\,Hz. The blade flap state is not measured; it is obtained by integrating the blade equation of Mdl2, driven by the measured tower motion and the deviations of rotor speed, pitch angle, and wind speed from their slow means, which is stable due to the aerodynamic damping of the blades. Instead of the pitch reference $r_\beta$, the rotor speed is tracked: the weight on the pitch angle is zero, the rotor and generator speed increments remain weighted with 1000, the weight of the pitch command increments $\Delta\beta_{0,\text{ref}}$ in $\bm{R}_{\text{WT}}$ is $10^5$ instead of $10^4$, and the terminal weight is $10\,\bm{Q}_{\text{WT,FAST}}$ instead of $1000\,\bm{Q}_{\text{WT}}$. With these weights, the diagonals of the weighting matrices in the MPC, when using FAST as the wind turbine model, are
 \begin{align*}
-    \bm{q}_{\text{WT,FAST,diag}} &= [\underbrace{1 \;\; 0 \;\; 1000 \;\; 0}_{\text{states}} \;\; \underbrace{0 \;\; 1000 \;\; 1000 \;\; \bm{0}_{1\times6}}_{\text{state changes}} \;\; \underbrace{\bm{0}_{1\times3}}_{\Delta V_\infty,\ \text{prev.\ increments}}]^T \in \mathbb{R}^{16 \times 1}, \\
+    \bm{q}_{\text{WT,FAST,diag}} &= [\underbrace{1 \;\; 0 \;\; 1000 \;\; 0}_{\text{states}} \;\; \underbrace{0 \;\; 0 \;\; 1000 \;\; 0 \;\; 0 \;\; 1000 \;\; \bm{0}_{1\times3}}_{\text{state changes}} \;\; \underbrace{\bm{0}_{1\times3}}_{\Delta V_\infty,\ \text{prev.\ increments}}]^T \in \mathbb{R}^{16 \times 1}, \\
     \bm{r}_{\text{WT,FAST,diag}} &= [1 \;\; 10^5]^T \in \mathbb{R}^{2 \times 1}, \quad \text{and}\quad
     \bm{p}_{\text{WT,FAST,diag}} = 10\, \bm{q}_{\text{WT,FAST,diag}} \in \mathbb{R}^{16 \times 1}.
 \end{align*}
+
 %
 %
 The controller sample time is 40\,ms, instead of 8\,ms, extending the prediction horizon from 0.32\,s to 1.6\,s with the same number of prediction steps. The controller is scheduled with the hub height wind speed filtered with the rotor-effective wind filter $V_{\text{filt},\tau}$ introduced at the end of Chapter~\ref{sec:WindTurbineqLPVModels}.
@@ -581,20 +588,21 @@ The improvements regarding the reduction of tower acceleration and power varianc
     \caption[Standard deviation comparison with qLPV model Mdl2: Baseline PI vs.\ qLMPC for stepped wind sweep and turbulent wind.]%
     {Standard deviation comparison with qLPV model Mdl2: Baseline PI vs.\ qLMPC for stepped wind sweep and turbulent wind (18\,m/s mean, IEC class B).
         The standard deviations obtained with the PI controller are divided by those obtained with the qLMPC;
-        quotients above~1 indicate improvement. Ratios are computed from unrounded values.}
+        quotients above~1 indicate improvement. Ratios are computed from unrounded values. Best values are marked in bold.}
     \label{tab:ControllerComparisonMerged}
     \begin{tabular}{l rr}
         \toprule
         {Standard Deviation of} & {Stepped wind sweep} & {Turbulent wind} \\
         {Signal (unit)} & \multicolumn{2}{c}{std PI / std qLMPC = ratio} \\
         \midrule
-        Tower fore-aft acc. (m/s$^2$)  & $0.0597 / 0.0342 \approx 1.74$ & $0.3110 / 0.0751 \approx 4.14$  \\
-        Power tracking error (kW)& $176.01 / 154.95 \approx 1.14$ & $201.12 / 17.72 \approx 11.35$  \\
-        Generator torque rate (kNm/s)  & $0.56 / 1.47 \approx 0.38$     & $0.00 / 0.00 = {-}$     \\
-        Blade pitch rate (\textdegree/s)  & $0.21 / 0.76 \approx 0.28$     & $1.21 / 4.44 \approx 0.27$   \\
+        Tower fore-aft acc. (m/s$^2$)  & $0.0597 / \mathbf{0.0342} \approx 1.74$ & $0.3110 / \mathbf{0.0751} \approx 4.14$  \\
+        Power tracking error (kW)& $176.01 / \mathbf{154.95} \approx 1.14$ & $201.12 / \mathbf{17.72} \approx 11.35$  \\
+        Generator torque rate (kNm/s)  & $\mathbf{0.56} / 1.47 \approx 0.38$     & $0.00 / 0.00 = {-}$     \\
+        Blade pitch rate (\textdegree/s)  & $\mathbf{0.21} / 0.76 \approx 0.28$     & $\mathbf{1.21} / 4.44 \approx 0.27$   \\
         \bottomrule
     \end{tabular}
 \end{table}
+
 
 As more improvement in power variance was observed for the above-rated turbulent wind, the following discussion focuses on this case. In the results above, the pitch command increments are penalized, but the pitch rate state is not, and the pitch rate limit of 13\textdegree/s is relatively high compared to the 8\textdegree/s of the NREL 5MW reference turbine \cite{jonkman2009definition}. Figure~\ref{fig:CtrlCmpRates} shows the results of six test runs with different pitch rate limits on the plant without the wind filters: three with the baseline PI controller and three with the qLMPC algorithm.
 \begin{figure}[h]
@@ -613,7 +621,6 @@ Figure~\ref{fig:CtrlCmpFilt2} shows both controllers on the plant with the wind 
     \label{fig:CtrlCmpFilt2}
 \end{figure}
 The standard deviations of the pitch derivative, the rotor speed, the tower fore-aft acceleration and the power tracking error for Figures~\ref{fig:CtrlCmpRates} and~\ref{fig:CtrlCmpFilt2} are summarized in Table~\ref{tab:stddev_unified}.
-
 \begin{table}[htbp]
     \centering
     \setlength{\tabcolsep}{4.5pt}
@@ -621,7 +628,7 @@ The standard deviations of the pitch derivative, the rotor speed, the tower fore
     {Standard deviations: Baseline PI and qLMPC for turbulent wind and different pitch rate limits
         (\textdegree/s). Columns 4, 8, 13: plant without rotor-effective wind filters. Last column: plant
         with filters, qLMPC scheduled with the filtered wind. Brackets: PI value at 8\textdegree/s without
-        filters divided by the entry; for the filtered qLMPC, the filtered PI value is used instead.}
+        filters divided by the entry; for the filtered qLMPC, the filtered PI value is used instead. Best values per signal are marked in bold.}
     \label{tab:stddev_unified}
     \begin{tabular}{ll rrrr}
         \toprule
@@ -637,14 +644,13 @@ The standard deviations of the pitch derivative, the rotor speed, the tower fore
         & Pitch rate (\textdegree/s) & 1.13 (1.04)   & 1.18 (1.00)   & 1.21 (0.98)   & 0.71 (1.66) \\
         \midrule
         \multirow{4}{*}{qLMPC}
-        & Tower acc.\ (m/s$^2$)      & 0.1204 (2.58) & 0.0813 (3.82)  & 0.0751 (4.14)  & 0.0723 (1.80) \\
-        & Power error (kW)           & 31.35 (6.42)  & 19.56 (10.29)  & 17.72 (11.35)  & 27.40 (5.82) \\
-        & Rotor speed (rpm)          & 0.0743 (6.47) & 0.0464 (10.37) & 0.0422 (11.40) & 0.0655 (5.82) \\
-        & Pitch rate (\textdegree/s) & 2.91 (0.41)   & 4.07 (0.29)    & 4.44 (0.27)    & 0.54 (1.31) \\
+        & Tower acc.\ (m/s$^2$)      & 0.1204 (2.58) & 0.0813 (3.82)  & 0.0751 (4.14)  & \textbf{0.0723} (1.80) \\
+        & Power error (kW)           & 31.35 (6.42)  & 19.56 (10.29)  & \textbf{17.72} (11.35)  & 27.40 (5.82) \\
+        & Rotor speed (rpm)          & 0.0743 (6.47) & 0.0464 (10.37) & \textbf{0.0422} (11.40) & 0.0655 (5.82) \\
+        & Pitch rate (\textdegree/s) & 2.91 (0.41)   & 4.07 (0.29)    & 4.44 (0.27)    & \textbf{0.54} (1.31) \\
         \bottomrule
     \end{tabular}
 \end{table}
-
 The same axis limits as in Figure~\ref{fig:CtrlCmpRates}(a) are used in Figure~\ref{fig:CtrlCmpRates}(b) to highlight the improvements possible with the qLMPC and in Figure~\ref{fig:CtrlCmpFilt2} to visualize the smoothing effect of the filters on both PI and qLMPC. On the filtered plant, the largest pitch rate is 2.5\textdegree/s for the PI controller and 2.6\textdegree/s for the qLMPC, although the pitch rate limit is 13\textdegree/s, so all rate limits from 3\textdegree/s upwards are inactive and give identical results. The filters alone reduce the standard deviations of the PI controller by a factor of 2.39 for the tower fore-aft acceleration and 1.26 for the rotor speed and the power tracking error. On the filtered plant, the qLMPC still reduces the standard deviations of the tower fore-aft acceleration, the rotor speed and the power tracking error by factors of 1.80, 5.82 and 5.82 compared with the PI controller, but considerably less than without the filters. At the same time, the pitch activity changes fundamentally: with the filtered wind, the standard deviation of the qLMPC pitch rate is 0.54\textdegree/s, which is even below the 0.71\textdegree/s of the PI controller, whereas without the filters the qLMPC requires 4.44\textdegree/s, more than three times as much as the PI controller. A large part of both the pitch activity and the improvement of the qLMPC without the filters is therefore caused by the high-frequency fluctuations of the single-point wind speed. These fluctuations excite the plant strongly, so that the PI controller, which only reacts to the resulting rotor speed changes, leads to large oscillations, while the qLMPC, which knows the wind speed exactly, compensates them with fast pitch action. A real rotor averages these fluctuations out. The unfiltered case nevertheless shows the benefit of high pitch rates for fast disturbances and represents a worst case regarding the demanded pitch activity.
 %
 All ratios in this table relate the two controllers on the same plant, with one exception: the last column of the PI block relates the PI on the plant with the wind filters to the PI on the plant without the filters and thus shows the effect of the filters themselves.
@@ -656,7 +662,7 @@ Figure~\ref{fig:CtrlCmpFAST} shows the baseline PI controller, the original qLMP
 \begin{figure}[htbp]
     \subfloat[Stepped wind sweep.]{\includegraphics[width=0.495\textwidth,trim={0.cm 0cm 0cm 0.9cm}, clip]{figures/figDirFASTthesis/cmpCtrlFASTthesis_Sweep_PI_beta_flapNotch_flapNotchSmooth12.eps}}\hfill
     \subfloat[Turbulent wind, 18~m/s mean, turbulence class~B.]{\includegraphics[width=0.495\textwidth, trim={0.cm 0cm 0cm 0.9cm}, clip]{figures/figDirFASTthesis/cmpCtrlFASTthesis_NTM18B_PI_beta_flapNotch_flapNotchSmooth12.eps}}
-    \caption[Controller comparison on FAST: baseline PI, original qLMPC, and the qLMPC designs for FAST]{Controller comparison on FAST: baseline PI controller (\mlBlue), original qLMPC (\mlOrange), notch filter design (\mlYellow), and smooth design (\mlPurple) for the stepped wind sweep and turbulent wind (18\,m/s mean, turbulence class B), pitch rate limit 13\textdegree/s. Displayed signals: freestream wind speed, generator torque, blade 1 pitch angle, rotor speed, tower fore-aft acceleration, generator power with its reference (black dashed line), and blade 1 root out-of-plane moment.}
+    \caption[Controller comparison on FAST: baseline PI, original qLMPC, and the qLMPC designs for FAST]{Controller comparison on FAST: baseline PI controller (\mlBlue), original qLMPC (\mlOrange), notch filter design (\mlYellow), and smooth design (\mlPurple) for the stepped wind sweep and turbulent wind (18\,m/s mean, turbulence class B), pitch rate limit 13\textdegree/s. Displayed signals: freestream wind speed, generator torque, blade 1 pitch angle, rotor speed, tower fore-aft acceleration, generator power with its reference (\mlBlackDashed), and blade 1 root out-of-plane moment.}
     \label{fig:CtrlCmpFAST}
 \end{figure}
 In the stepped wind sweep, shown in Figure~\ref{fig:CtrlCmpFAST}(a), the differences between the controllers are small. The original qLMPC, depicted in orange, slightly outperforms the baseline PI controller, shown in blue, with a decrease of 8\% in the standard deviation of the tower fore-aft acceleration and of 4\% in those of the power tracking error and the rotor speed. This is achieved with smoother pitching, so that all four values show an improvement. The two other qLMPC designs, which were developed to address the issues in turbulent wind, show no overall improvement for the stepped wind sweep. Only the standard deviation of the rotor speed of the notch filter design decreases slightly, but due to the much more aggressive pitching, this does not translate into a lower standard deviation of the power tracking error. Presumably, these performance decreases result from the rotor-effective wind filter, which delays the scheduling wind speed although the wind steps act on the whole rotor area at once. This is particularly noticeable for the smooth design, whose pitch angle deviates from zero below rated wind speed.
@@ -665,7 +671,7 @@ In the turbulent wind, the original qLMPC, which performs very well on Mdl2 for 
 
 \begin{table}[h]
     \centering
-    \caption[Controller comparison on FAST for stepped wind sweep and turbulent wind.]{Controller comparison on FAST v8.16 for the stepped wind sweep and turbulent wind (18\,m/s mean, turbulence class B), pitch rate limit 13\textdegree/s: standard deviations of the tower fore-aft acceleration, the power tracking error, the rotor speed, and the (collective) pitch rate. In parentheses the ratio baseline PI/controller; values above 1 indicate an improvement.}
+    \caption[Controller comparison on FAST for stepped wind sweep and turbulent wind.]{Controller comparison on FAST for the stepped wind sweep and turbulent wind (18\,m/s mean, turbulence class B), pitch rate limit 13\textdegree/s: standard deviations of the tower fore-aft acceleration, the power tracking error, the rotor speed, and the (collective) pitch rate. In parentheses the ratio baseline PI/controller; values above 1 indicate an improvement. Best values per signal and wind are marked in bold, second-best values are underlined.}
     \label{tab:CtrlComparisonFAST}
     \begin{tabular}{ll rrrr}
         \toprule
@@ -674,20 +680,19 @@ In the turbulent wind, the original qLMPC, which performs very well on Mdl2 for 
         Wind & Signal & Baseline PI & original & notch filter & smooth \\
         \midrule
         \multirow{4}{*}{Sweep}
-        & Tower acc.\ (m/s$^2$)      & 0.0558 & 0.0516 (1.08) & 0.0826 (0.67) & 0.0684 (0.82) \\
-        & Power error (kW)           & 141.85 & 136.15 (1.04) & 144.65 (0.98) & 156.66 (0.91) \\
-        & Rotor speed (rpm)          & 1.6977 & 1.6264 (1.04) & 1.4993 (1.13) & 1.7719 (0.96) \\
-        & Pitch rate (\textdegree/s) & 0.22   & 0.12 (1.76)   & 0.50 (0.44)   & 0.39 (0.55) \\
+        & Tower acc.\ (m/s$^2$)      & \underline{0.0558} & \textbf{0.0516} (1.08) & 0.0826 (0.67) & 0.0684 (0.82) \\
+        & Power error (kW)           & \underline{141.85} & \textbf{136.15} (1.04) & 144.65 (0.98) & 156.66 (0.91) \\
+        & Rotor speed (rpm)          & 1.6977 & \underline{1.6264} (1.04) & \textbf{1.4993} (1.13) & 1.7719 (0.96) \\
+        & Pitch rate (\textdegree/s) & \underline{0.22}   & \textbf{0.12} (1.76)   & 0.50 (0.44)   & 0.39 (0.55) \\
         \midrule
         \multirow{4}{*}{Turbulent}
-        & Tower acc.\ (m/s$^2$)      & 0.1712 & 0.1689 (1.01) & 0.2310 (0.74) & 0.1990 (0.86) \\
-        & Power error (kW)           & 59.60  & 214.42 (0.28) & 17.90 (3.33)  & 29.18 (2.04) \\
-        & Rotor speed (rpm)          & 0.2460 & 0.9035 (0.27) & 0.0653 (3.77) & 0.1145 (2.15) \\
-        & Pitch rate (\textdegree/s) & 0.49   & 0.68 (0.72)   & 2.87 (0.17)   & 1.18 (0.41) \\
+        & Tower acc.\ (m/s$^2$)      & \underline{0.1712} & \textbf{0.1689} (1.01) & 0.2310 (0.74) & 0.1990 (0.86) \\
+        & Power error (kW)           & 59.60  & 214.42 (0.28) & \textbf{17.90} (3.33)  & \underline{29.18} (2.04) \\
+        & Rotor speed (rpm)          & 0.2460 & 0.9035 (0.27) & \textbf{0.0653} (3.77) & \underline{0.1145} (2.15) \\
+        & Pitch rate (\textdegree/s) & \textbf{0.49}   & \underline{0.68} (0.72)   & 2.87 (0.17)   & 1.18 (0.41) \\
         \bottomrule
     \end{tabular}
 \end{table}
-
 %\input{figures/figDirFASTthesis/resultsFASTthesis_NTM18B_PI_beta_flapNotch_flapNotchSmooth12}
 
 The application of the proposed velocity-based qLMPC concept to the qLPV model considerably reduces tower movements and power output fluctuations. As noted at the start of this section, DEL reduction is not directly a qLMPC objective. On FAST, with the adaptations of Section~\ref{sec:qLMPCFAST}, the qLMPC still reduces the power fluctuations, but the tower loads increase, as shown above and in the comparison with the other controllers in Section~\ref{subsec:ComparisonWindTurbineControlDesigns}.
@@ -702,12 +707,12 @@ The turbine blade deformation can be decomposed into three primary directions re
 The block diagram in Figure~\ref{fig:BlockIPC} illustrates the IPC architecture. It shows the main components of the system, including the controller, which is divided into the power controller and the IPC controller, highlighted in red. The figure also displays the NREL 5MW wind turbine, the pitch actuator, and the torque actuator.
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.9\textwidth,trim={0 0cm 0cm 0.005cm},clip]{figures/Figures_ADi/turbineCtrlBetaIPCcl.pdf}
+    \includegraphics[width=0.85\textwidth,trim={0 0cm 0cm 0.005cm},clip]{figures/Figures_ADi/turbineCtrlBetaIPCcl.pdf}
     \caption[Block diagram of IPC enhancing baseline power control.]{Block diagram of IPC enhancing baseline power control: the power control sets the collective pitch and generator torque references. In the IPC block (red), MBC transforms the blade root moments $M_{yci}$ into the tilt and yaw moments $M_c$ and $M_s$, which are scaled with $k_M$ and the PI gains $K_{\text{IPC}}$. Its outputs are transformed back into individual pitch demands $\beta_{i,\text{IPC}}$ added to $\beta_{0,\text{ref}}$.}
     \label{fig:BlockIPC}
 \end{figure}
 %
-In this work, PI controllers are utilized rather than full PID architectures. This choice is consistent with the NREL 5MW baseline controller provided in FAST. Furthermore, a joint optimization including a derivative gain, see Section~\ref{subsection: IPCOptCriteria}, reduced the blade DEL by only 2.3 percentage points more, at almost twice the pitch activity, which would increase actuator wear.
+In this work, PI controllers are utilized rather than full PID architectures. This choice is consistent with the NREL 5MW baseline controller provided in FAST. A derivative gain is not used, see Section~\ref{subsection: IPCOptCriteria}.
 
 The three blade pitch angles $\beta_1$, $\beta_2$, and $\beta_3$ are the outputs of the pitch actuators corresponding to the references $\beta_{1,\text{ref}}$, $\beta_{2,\text{ref}}$, and $\beta_{3,\text{ref}}$. These references are the sum of the collective reference signal $\beta_{0,\text{ref}}$ from the power controller and the respective IPC adjustments $\beta_{1,\text{IPC}}$, $\beta_{2,\text{IPC}}$, and $\beta_{3,\text{IPC}}$.
 %
@@ -805,7 +810,7 @@ with the damages $\Tilde{D}_{t} = \sum_{j} l_{t,j}\, S_{t,j}^{m_{\text{Steel}}}$
 \subsubsection*{Power Criteria: Mean $C_{\bar{P}}$ and Standard Deviation $C_{\delta P}$}
 As the annual energy production should not suffer from IPC, the generated power is compared as well. The power variance is important for the network stability, especially in small networks. It was found that the power production loss is at most 0.6\% close to rated wind speed and that the variance increases only slightly, so that both effects are negligible. Similarly to the DEL criteria, the power criteria are normalized by the results obtained with the CPC-PI controller
 \begin{align*} %\label{eq:CP}
-    C_{\bar{P}} =  \bar{P}_{\text{g,\text{IPC}}}/ \bar{P}_{\text{g,\text{baseline}}}  \quad\text{and}\quad C_{\delta P} =  \delta P_{g,\text{IPC}}/ \delta P_{g,\text{baseline}}.
+    C_{\bar{P}} =  \bar{P}_{g,\text{IPC}}/ \bar{P}_{g,\text{baseline}}  \quad\text{and}\quad C_{\delta P} =  \delta P_{g,\text{IPC}}/ \delta P_{g,\text{baseline}}.
 \end{align*} 
 
 \subsubsection*{Actuator Power Criterion $C_{\text{Act}}$}
@@ -823,7 +828,7 @@ Note that, unlike the out-of-plane moments $M_{yci}$, the pitch moment about the
 The controller parameters are optimized for different pitch rate limits, as the optimization objectives described above converge to different optima depending on the actuator constraints. As in the analysis of the qLMPC controller behavior, the rates are set to 4\textdegree/s, 8\textdegree/s, and 13\textdegree/s to investigate settings ranging from very conservative to highly agile. In the following results section, a comparative analysis in both the time and frequency domains is presented to illustrate how these trade-offs affect structural loads, power output, and actuator behavior, i.e., the quantitative controller objectives described in this section.
 
 \subsection{Results} \label{subsection: IPCResults}
-All simulations for tuning the IPC and evaluating it in closed loop in this section are run with the turbine modeled in OpenFAST~v3.2.1, the software used in \cite{dittmer2024combined}, in the following simply referred to as FAST. This differs from the qLMPC study in Section~\ref{quasiLPVMPCResults}, which used FAST~v8.16 as an S-function together with the two Simulink implementations Mdl1 and Mdl2. The newer version was chosen for the study in \cite{dittmer2024combined} as the most up-to-date version at that time. Moreover, the Simulink Wind Energy Conversion System (WECS) models cannot be used here, as all IPC simulations require a full-field turbulent wind, whereas the qLPV models only allow a single-point wind speed and therefore cannot represent the azimuth-dependent blade loads that IPC targets.
+All simulations for tuning the IPC and evaluating it in closed loop in this section are run with the turbine modeled in OpenFAST~v3.2.1, see Section~\ref{subsection: IPCOptCriteria}. This differs from the qLMPC study in Section~\ref{quasiLPVMPCResults}, which used FAST~v8.16 as an S-function together with the two Simulink implementations Mdl1 and Mdl2. The newer version was chosen for the study in \cite{dittmer2024combined} as the most up-to-date version at that time. Moreover, the Simulink Wind Energy Conversion System (WECS) models cannot be used here, as all IPC simulations require a full-field turbulent wind, whereas the qLPV models only allow a single-point wind speed and therefore cannot represent the azimuth-dependent blade loads that IPC targets.
 
 The IPC gains are tuned separately for each pitch rate limit with a single wind field, which is taken from the optimization dataset that is also used for training the combined IPC-TEFC controller in Section~\ref{sec:CombinedIPC-TrailingEdgeFlapControl}: the turbulent wind field with a mean wind speed of 18\,m/s and turbulence class~A. The simulations run for 660\,s. The IPC is faded in between 20\,s and 30\,s, and the cost function and the tower constraint, as well as the standard deviations in Table~\ref{tab:stddev_unified_IPC}, are evaluated from 66\,s onward, i.e., 36\,s after the end of the fade-in, so that the start-up of the simulation does not influence the results; the criteria of Tables~\ref{tab:IPC_summary} and~\ref{tabone} and of Section~\ref{subsec:ComparisonWindTurbineControlDesigns} are evaluated from 60\,s onward. 
 
@@ -831,7 +836,7 @@ The proportional and integral gains are optimized with \textit{fminsearch.m} fol
 \begin{enumerate}
     \item The gains resulting from the Nelder-Mead simplex optimization are $K_P = 0.591$, $K_I = 0.236$ for 4\textdegree/s, $K_P = 1.222$, $K_I = 0.370$ for 8\textdegree/s, and $K_P = 1.223$, $K_I = 0.365$ for 13\textdegree/s.
     \item At 8 and 13\textdegree/s, the results already satisfy the tower DEL constraint and are not changed by the subsequent constrained optimization.
-    \item At 4\textdegree/s, the result of the simplex optimization increases the tower base DEL by 1.4\%. The constrained optimization moves to considerably lower gains, $K_P = 0.253$, $K_I = 0.103$, which satisfy the constraint at the cost of a smaller blade DEL reduction,~15\% instead of~18\%.
+    \item At 4\textdegree/s, the result of the simplex optimization increases the tower base DEL by 1.4\%. The constrained optimization moves to considerably lower gains, $K_P = 0.253$, $K_I = 0.103$, which satisfy the constraint at the cost of a smaller reduction of the cost function $J$,~15\% instead of~18\%. 
 \end{enumerate}
 %
 Figure~\ref{fig:timeseriesIPC} visualizes the results of the baseline CPC and two IPC controllers, with parameters optimized for the 4\textdegree/s and 13\textdegree/s pitch rate limits. In all test cases, the turbine is excited with the same wind signal, i.e., the wind field used for the controller tuning. The first subplot shows the wind speed signal. The subsequent plots display pitch angles, pitch rates, rotor speed, tower fore-aft acceleration, generator power, and blade root out-of-plane moments. The generator torque is not shown, as it is constant at its rated value in this Region~III test case for all controllers. Rotor speed and generator power remain nearly unchanged between the two IPC configurations and the baseline PI CPC. This is expected, as the power control logic, which sets the generator torque and collective pitch demand, is identical across all controllers. Differences in tower fore-aft motion are also nearly imperceptible in this time series. The most notable differences appear in the pitch signals, which oscillate at the 1P frequency in both IPC cases, and in the resulting blade root out-of-plane moments. At the lower pitch rate limit of 4\textdegree/s, shown in the left column, the pitch rates of the IPC regularly reach the limit, during 2.2\% of the time in total, which limits the amplitude of the 1P pitch oscillations and thus also the effect of the IPC on the blade root out-of-plane moments. In contrast, the right column, corresponding to the very high pitch rate limit of 13\textdegree/s, shows larger pitch rates that exceed 8\textdegree/s only in short episodes, while the limit of 13\textdegree/s itself is never reached. Here the individual pitch actuators significantly reduce the variance of the out-of-plane moments, thereby improving load reduction on the blades.
@@ -849,7 +854,7 @@ Figure~\ref{fig:PSDIPC} shows the PSD of the blade root out-of-plane moment to v
 \begin{figure}[h]
     \begin{center}
         \includegraphics[width=0.6\textwidth]{figures/figIPCThesis/fig02_PSDroot_breaky_ratecomp.eps}
-        \caption[Controller comparison: Power spectral density of the blade~1 root out-of-plane moment of baseline PI with 8\textdegree/s rate limit, IPC with 4\textdegree/s, 8\textdegree/s, and 13\textdegree/s rate limits]{Controller comparison: Power Spectral Density of the blade~1 root out-of-plane moment of baseline PI (\mBlack) with 8\textdegree/s rate limit, IPC with 4\textdegree/s rate limit (\mlBlueDashDot), 8\textdegree/s rate limit (\mlOrange), and 13\textdegree/s rate limit (\mlYellowDotted).}
+        \caption[Controller comparison: PSD of the blade~1 root out-of-plane moment of baseline PI with 8\textdegree/s rate limit, IPC with 4\textdegree/s, 8\textdegree/s, and 13\textdegree/s rate limits]{Controller comparison: PSD of the blade~1 root out-of-plane moment of baseline PI (\mBlack) with 8\textdegree/s rate limit, IPC with 4\textdegree/s rate limit (\mlBlueDashDot), 8\textdegree/s rate limit (\mlOrange), and 13\textdegree/s rate limit (\mlYellowDotted).}
         \label{fig:PSDIPC}
     \end{center}
 \end{figure}
@@ -860,7 +865,7 @@ Table~\ref{tab:stddev_unified_IPC} summarizes the standard deviation of the sign
     \caption[Standard deviation of tower fore-aft acceleration, generated power, rotor speed, IPC blade pitch rate and blade root
     out-of-plane moment for turbulent wind.]{Standard deviation of tower fore-aft acceleration, generated power, rotor speed, IPC blade pitch rate and blade root
         out-of-plane (OoP) moment for turbulent wind (18\,m/s mean, turbulence class A) with different pitch rate limits, evaluated from 66\,s. Values in brackets show
-        the ratio IPC/PI baseline (values below 1 indicate an improvement), with the PI baseline at the standard rate limit of 8\textdegree/s, whose standard deviations are 0.21\,m/s$^2$, 123.82\,kW, 0.30\,rpm, 0.65\textdegree/s, and 1986.63\,kNm, respectively.}
+        the ratio PI baseline/IPC (values above 1 indicate an improvement), with the PI baseline at the standard rate limit of 8\textdegree/s, whose standard deviations are 0.21\,m/s$^2$, 123.82\,kW, 0.30\,rpm, 0.65\textdegree/s, and 1986.63\,kNm, respectively. Best values per signal are marked in bold, second-best values are underlined.}
     \label{tab:stddev_unified_IPC}
     \begin{tabular}{l rrr}
         \toprule
@@ -868,16 +873,17 @@ Table~\ref{tab:stddev_unified_IPC} summarizes the standard deviation of the sign
         \cmidrule(lr){2-4}
         Signal & low: 4 & standard: 8 & high: 13 \\
         \midrule
-        Tower fore-aft acc.\ (m/s$^2$)  & 0.20 (0.98) & 0.20 (0.97) & 0.20 (0.98) \\
-        Generated power (kW)             & 124.19 (1.00) & 123.30 (1.00) & 123.12 (0.99) \\
-        Rotor speed (rpm)                & 0.30 (1.00) & 0.30 (1.00) & 0.30 (0.99) \\
-        Blade pitch rate (\textdegree/s) & 1.83 (2.81) & 2.98 (4.58) & 3.00 (4.61) \\
-        Blade 1 root OoP moment (kNm)    & 1624.02 (0.82) & 1483.35 (0.75) & 1481.16 (0.75) \\
+        Tower fore-aft acc.\ (m/s$^2$)  & \underline{0.20} (1.02) & \textbf{0.20} (1.03) & \underline{0.20} (1.02) \\
+        Generated power (kW)             & 124.19 (1.00) & \underline{123.30} (1.00) & \textbf{123.12} (1.01) \\
+        Rotor speed (rpm)                & \underline{0.30} (1.00) & \underline{0.30} (1.00) & \textbf{0.30} (1.01) \\
+        Blade pitch rate (\textdegree/s) & \textbf{1.83} (0.36) & \underline{2.98} (0.22) & 3.00 (0.22) \\
+        Blade 1 root OoP moment (kNm)    & 1624.02 (1.22) & \underline{1483.35} (1.34) & \textbf{1481.16} (1.34) \\
         \bottomrule
     \end{tabular}
 \end{table}
+
 %
-The IPC gains are optimized with a single wind field at 18\,m/s. To check whether they carry over to the whole of Region~III and to other wind fields, the IPC with the gains for 8\textdegree/s is simulated for all above rated wind speeds of the optimization dataset and of the two verification datasets, which are also used for the AALC in Section~\ref{subsec:ResultsTEF}. Table~\ref{tab:IPC_summary} contains the six evaluation criteria, normalized by simulations without IPC for the same wind test cases and averaged over three wind speed ranges: all wind speeds above rated, the wind speeds from 18\,m/s, and the optimization wind speed of 18\,m/s. As defined in Section~\ref{subsection: IPCOptCriteria}, the DELs are calculated with the W\"ohler exponents of 10 for the blades, summed over the three blades, and 4 for the tower, and all criteria are evaluated from 60\,s onward.
+The IPC gains are optimized with a single wind field at 18\,m/s. To check whether they carry over to the whole of Region~III and to other wind fields, the IPC with the gains for 8\textdegree/s is simulated for all above rated wind speeds of the optimization dataset and of the two verification datasets, which are also used for the AALC in Section~\ref{subsec:ResultsTEF}. Table~\ref{tab:IPC_summary} contains the six evaluation criteria, normalized by simulations without IPC for the same wind test cases and averaged over three wind speed ranges: all wind speeds above rated, the wind speeds from 18\,m/s upward, and the optimization wind speed of 18\,m/s. As defined in Section~\ref{subsection: IPCOptCriteria}, the DELs are calculated with the W\"ohler exponents of 10 for the blades, summed over the three blades, and 4 for the tower, and all criteria are evaluated from 60\,s onward.
 %
 % Created by makeIPC_SummaryTable on 2026-10-26
 \begin{table}[h]
@@ -906,11 +912,11 @@ The IPC gains are optimized with a single wind field at 18\,m/s. To check whethe
 \end{table}
 
 
-Above rated, the blade DEL decreases by 21\% to 23\%, and from 18\,m/s on by 24\% to 25\%, for all three datasets. The reduction grows with the wind speed: for the second verification set of turbulence class~B, it increases from 11\% to 16\% between 12 and 16\,m/s to 25\% to 27\% from 20\,m/s on. The gains optimized at a single wind speed hence carry over to the whole of Region~III and to both verification sets, so that no gain scheduling is required above rated. The tower base DEL is not changed considerably, with criteria between 1.00 and 1.01; the largest increase of a single wind speed is 6\% at 18\,m/s for turbulence class~B. The tower top DEL is reduced by about 7\% above rated and by 8\% to 10\% at 18\,m/s. Close to rated wind speed, the mean power decreases by up to 0.6\% and its standard deviation increases slightly, so that the power criteria above rated are 1.00 and 1.01 to 1.02. The pitch rate reaches the limit of 8\textdegree/s at all wind speeds, and the actuator power is increased by a factor of 5.4 to 5.7 above rated and of 5.8 to 6.0 from 18\,m/s on. Compared with the AALC (Table~\ref{tabone}), the IPC achieves about the same blade DEL reduction above rated (AALC: 22\% to 24\%), but at a clearly higher actuator power (AALC: factor 3.9 to 4.0); from 18\,m/s on, the AALC reduces the blade DEL slightly more (26\% to 27\%).
+Above rated, the blade DEL decreases by 21\% to 23\%, and from 18\,m/s upward by 24\% to 25\%, for all three datasets. The reduction grows with the wind speed: for the second verification set of turbulence class~B, it increases from 11\% to 16\% between 12 and 16\,m/s to 25\% to 27\% from 20\,m/s on. The gains optimized at a single wind speed hence carry over to the whole of Region~III and to both verification sets, so that no gain scheduling is required above rated. The tower base DEL is not changed considerably, with criteria between 1.00 and 1.01; the largest increase of a single wind speed is 6\% at 18\,m/s for turbulence class~B. The tower top DEL is reduced by about 7\% above rated and by 8\% to 10\% at 18\,m/s. Close to rated wind speed, the mean power decreases by up to 0.6\% and its standard deviation increases slightly, so that the power criteria above rated are 1.00 and 1.01 to 1.02. The pitch rate reaches the limit of 8\textdegree/s at all wind speeds, and the actuator power is increased by a factor of 5.4 to 5.7 above rated and of 5.8 to 6.0 from 18\,m/s upward. Compared with the AALC (Table~\ref{tabone}), the IPC achieves about the same blade DEL reduction above rated (AALC: 22\% to 24\%), but at a clearly higher actuator power (AALC: factor 3.9 to 4.0); from 18\,m/s upward, the AALC reduces the blade DEL slightly more (26\% to 27\%).
 
 
 IPC was shown in this section to reduce blade loads, with the amount of reduction progressively increasing with higher pitch rate limits, at the cost of increased actuator energy. It was also shown to decrease tower loads to a certain degree. The IPC gains optimized at a single wind speed of 18\,m/s carry over to the whole of Region~III and to both verification datasets, with blade DEL reductions of 21\% to 23\% above rated at unchanged tower base DEL and power, but with an actuator power increased by a factor of 5.4 to 5.7. 
-On the qLPV model without model mismatch, the qLMPC discussed in the previous section reduces the tower loads more effectively than IPC, as it directly controls the collective pitch to lower thrust fluctuations. On FAST, however, the adapted qLMPC designs increase the tower loads and do not reduce the blade loads, while IPC reduces the blade DEL without wind information. The performance of IPC also depends on the quality of the blade root out-of-plane moment measurements. Nevertheless, IPC PI controllers are currently more widely accepted as a relatively simple method for reducing blade loads on large turbines. A combination of qLMPC and IPC is investigated in Section~\ref{subsec:ComparisonWindTurbineControlDesigns}.
+On the qLPV model without model mismatch, the qLMPC discussed in the previous section reduces the tower loads more effectively than IPC, as it directly controls the collective pitch to lower thrust fluctuations. On FAST, however, the adapted qLMPC designs increase the tower loads and hardly reduce the blade loads, while IPC reduces the blade DEL without wind information. The performance of IPC also depends on the quality of the blade root out-of-plane moment measurements. Nevertheless, IPC PI controllers are currently more widely accepted as a relatively simple method for reducing blade loads on large turbines. A combination of qLMPC and IPC is investigated in Section~\ref{subsec:ComparisonWindTurbineControlDesigns}.
 
 While this section focused on load mitigation through individual pitch control, further 
 improvements can be achieved by including additional actuators. As blade sizes continue to 
@@ -929,16 +935,16 @@ Building on the previous investigations into IPC and qLMPC strategies, this sect
 
 
 \subsection{TEF Simulation Model} %bonnie_jonkman_openfastopenfast_2022 OpenFAST2023
-As before, the OpenFAST simulation software is used to investigate the benefits of combining individual pitch and trailing edge flap control. The NREL 5MW wind turbine model is modified to implement controllable trailing edge flaps on the rotor blades. The original NREL 5MW model without TEF serves as a reference for analyzing the aerodynamic effects of these modifications on the simulated operation of the turbine. 
+As before, the FAST simulation software is used to investigate the benefits of combining individual pitch and trailing edge flap control. The NREL 5MW wind turbine model is modified to implement controllable trailing edge flaps on the rotor blades. The original NREL 5MW model without TEF serves as a reference for analyzing the aerodynamic effects of these modifications on the simulated operation of the turbine. 
 \subsubsection*{Rotor Blade Geometry and Aerodynamics}
-The rotor blades of the NREL 5MW turbine are defined by eight distinct cross-sectional profiles distributed along the blade length, as illustrated in Figure~\ref{subfig:TEF1}, and comprise 19 nodes, each with specific geometric profile shapes. At the root, cylindrical profiles connect to the rotor hub, accommodating high bending moments and pitch adjustments. The profiles transition from the DU series, developed at Delft University of Technology, near the root to the NACA64 profile in the outer 29\% of the blade, characterized by decreasing thickness towards the tip. The blade's aerodynamic efficiency is further refined by varying the profile depth and orientation at each node.
+The rotor blades of the NREL 5MW turbine are defined by eight distinct cross-sectional profiles distributed along the blade length, as illustrated in Figure~\ref{subfig:TEF1}, and comprise 19 nodes, each with specific geometric profile shapes. At the root, cylindrical profiles connect to the rotor hub, accommodating high bending moments and pitch adjustments. The profiles transition from the DU series, developed at TU Delft, near the root to the NACA64 profile in the outer 29\% of the blade, characterized by decreasing thickness towards the tip. The blade's aerodynamic efficiency is further refined by varying the profile depth and orientation at each node.
 
-The blade section with trailing edge flaps, which covers the whole NACA64 blade section, is marked in red. The flap-to-blade chord ratio amounts to 20\%. The aerodynamic model of the blade enhanced with TEF requires input data on lift, drag, and pitching moment coefficients for all profiles across various blade angles of attack and a variety of flap deflection angles. The three main factors influencing these aerodynamic properties are surface roughness, Mach number, and Reynolds number. The OpenFAST simulation neglects surface roughness variations due to contaminants. The airflow is assumed to be incompressible with a Mach number of 0.25 at the blade tip. OpenFAST can interpolate between polars based on either the Reynolds number or a user-defined parameter. In this work, the user-defined parameter is the flap angle, i.e., the interpolation is performed between the polars of the different flap angles. As only one interpolation parameter can be defined, the Reynolds number distribution depicted in Figure~\ref{subfig:TEF1} is used for all wind speeds. Reynolds numbers ranging from one to eight million are obtained from an OpenFAST simulation with turbulence class A at a mean wind speed of 12\,m/s. Care was taken to model the distribution of Reynolds numbers along the rotor blade at this wind speed as realistically as possible. The OpenFAST aerodynamic models of the rotor blades are extended with additional airfoil polars based on this distribution.  % with the numbers obtained via an OpenFAST simulation run with a wind file from the optimization dataset, with turbulence class A and the meand wind speed at 12\,m/s.
+The blade section with trailing edge flaps, which covers the whole NACA64 blade section, is marked in red. The flap-to-blade chord ratio amounts to 20\%. The aerodynamic model of the blade enhanced with TEF requires input data on lift, drag, and pitching moment coefficients for all profiles across various blade angles of attack and a variety of flap deflection angles. The three main factors influencing these aerodynamic properties are surface roughness, Mach number, and Reynolds number. The FAST simulation neglects surface roughness variations due to contaminants. The airflow is assumed to be incompressible with a Mach number of 0.25 at the blade tip. FAST can interpolate between polars based on either the Reynolds number or a user-defined parameter. In this work, the user-defined parameter is the flap angle, i.e., the interpolation is performed between the polars of the different flap angles. As only one interpolation parameter can be defined, the Reynolds number distribution depicted in Figure~\ref{subfig:TEF1} is used for all wind speeds. Reynolds numbers ranging from one to eight million are obtained from a FAST simulation with turbulence class A at a mean wind speed of 12\,m/s. Care was taken to model the distribution of Reynolds numbers along the rotor blade at this wind speed as realistically as possible. The FAST aerodynamic models of the rotor blades are extended with additional airfoil polars based on this distribution.  % with the numbers obtained via an OpenFAST simulation run with a wind file from the optimization dataset, with turbulence class A and the meand wind speed at 12\,m/s.
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.6\textwidth]{figures/Images_Torque24/fig01_RE.eps}\hspace{0pc}%
-    \begin{minipage}[b]{0.95\textwidth}\caption[ Span-wise distribution of Reynolds numbers Re at wind speed $V_{\infty} = 12$\,m/s]{\label{subfig:TEF1} Span-wise distribution of Reynolds numbers Re at wind speed $V_{\infty} = 12$\,m/s (from OpenFAST simulation) and blade geometry with cylinder, DU40, DU35, DU30, DU25, DU21 and NACA64 profiles with TEF location covering the NACA64 section marked in red.}
-    \end{minipage}
+    \caption[ Span-wise distribution of Reynolds numbers Re at wind speed $V_{\infty} = 12$\,m/s]{\label{subfig:TEF1} Span-wise distribution of Reynolds numbers Re at wind speed $V_{\infty} = 12$\,m/s (from FAST simulation) and blade geometry with cylinder, DU40, DU35, DU30, DU25, DU21 and NACA64 profiles with TEF location covering the NACA64 section marked in red.}
+    
 \end{figure}
 
 \subsubsection{Polar Calculation with xflr5 and XFOIL}
@@ -965,75 +971,62 @@ The modified NREL 5MW turbine model presented in the previous section is tested 
 % For a sensitivity study of the flaps with regard to their influence on the blade root flapping moments, we refer to \cite{osterwinter2019load1}.
 \begin{figure}[h]
     \centering
-    \includegraphics[width=0.95\textwidth, trim=0 0 0 13, clip]{figures/Images_Torque24/blockdiagram_OL_latex_tau2.pdf}\hspace{2pc}%
-    \begin{minipage}[b]{0.95\textwidth}
-        \caption[Block diagram for open-loop TEF verification tests.]{\label{fig:OLdiag} Block diagram for open-loop TEF verification tests: the power control, consisting of the gain-scheduled PI pitch control and the $k\omega_g^2$ torque control, operates in closed loop on the generator speed $\omega_g$, while all three flaps receive the same constant reference $\eta_{\text{ref}}$ in open loop. The wind $V_{\text{TC}}$ of the respective test case acts as a disturbance.}    
-        
-        
-        %\caption{\label{fig:OLdiag} Block diagram for open-loop TEF verification tests with baseline power control in closed loop and open-loop collective TEF control inputs.}
-    \end{minipage} %BlockschaltbildopenLoop1.jpg
-\end{figure}
-
-%\caption[Block diagram for open-loop TEF verification tests]{\label{fig:OLdiag} Block diagram for open-loop TEF verification tests: the baseline power control, consisting of the gain-scheduled PI pitch control and the $k\omega_g^2$ torque control, operates in closed loop on the generator speed $\omega_g$, while all three flaps receive the same constant reference $\eta_{\text{ref}}$ in open loop. The wind $V_{\text{TC}}$ of the respective test case acts as a disturbance.}
-
-\subsection{IPC-TEFC Implementation}
-The main design objective of the presented AALC is the reduction of structural moments, focusing on the out-of-plane blade root bending moments. The overall controller layout is shown in Figure~\ref{fig:CLdiag}. The baseline controller, depicted in Figure~\ref{fig:OLdiag}, is enhanced with IPC, with the individual pitch demand added to the collective pitch reference, as well as TEFC which changes the TEF position. All six AALC control output signals are calculated via MBC, see Section \ref{sec:MBC}, based on the three out-of-plane blade root moments, $M_{yc1}$, $M_{yc2}$, and $M_{yc3}$, as well as the rotor azimuth $\theta_r$. This section reviews the allocation of IPC and TEFC signals and then discusses the design of these controllers. 
-\begin{figure}[h]
-    \includegraphics[width=0.95\textwidth]{figures/Images_Torque24/blockdiagram_CL_latex2.pdf}\hspace{2pc}%
-    \begin{minipage}[b]{0.95\textwidth}  
-        \caption[Block diagram of the closed-loop AALC with baseline power control, IPC, and TEFC]{\label{fig:CLdiag} Block diagram of the closed-loop AALC: the power control sets the collective pitch and generator torque references. The IPC (red) transforms the blade root moments $M_{yci}$ via MBC into the tilt and yaw moments, whose controller outputs are transformed back into individual pitch demands added to $\beta_{0,\text{ref}}$. The TEFC (green) has the same structure, but the inverse notch filter $G_{\text{iNF}}$ emphasizes the 2P loads, and the outputs are the flap references $\eta_{i,\text{ref}}$.}
-        
-    \end{minipage}
-\end{figure}
-
-%
-
-%       \caption[Block diagram for closed-loop TEF verification tests with baseline power control, individual pitch and TEF closed loop control.]{\label{fig:CLdiag} Block diagram for closed-loop verification tests with baseline power control, individual pitch (highlighted in red) and TEF (highlighted in green) closed loop control.}
-
-\subsubsection*{IPC and TEFC Control Allocation}
-As for the IPC, the rotating blade root out-of-plane moments are transformed into the fixed coordinate system via MBC, see Section~\ref{sec:MBC} and Equation~\eqref{eq:MBC}.
-
-Figure~\ref{fig:CLdiag} denotes $M_{yci}$ as the out-of-plane blade root moment of the $i$-th blade as inputs, and the rotor tilt moment $M_c$ and yaw moment $M_s$ in the non-rotating system as outputs. The moments $M_c$ and $M_s$ are used to calculate two cyclic control signals $q_c$ and $q_s$, i.e., $\beta_c$ and $\beta_s$ for IPC, and $\eta_c$ and $\eta_s$ for TEFC. The control signal $q_i$ of the $i$-th blade is calculated via the inverse MBC transformation in Equation~\eqref{eq:inverseMBC},
-where the signal $q_i$ denotes $\beta_{i,\text{IPC}}$ and $\eta_{i,\text{ref}}$ in IPC and TEFC, for the $i$-th blade or flap, respectively. As for the IPC scheme, the tilt and yaw moments $M_c$ and $M_s$ are controlled via $q_c$ and $q_s$ independently, i.e., any remaining coupling following the MBC transformation between $q_c$ and $M_s$ as well as $q_s$ and $M_c$ is neglected. As the wind turbine dynamics can be approximated as an LTI system after transforming rotor blade dynamics into a fixed coordinate system, using MBC from Equation~\eqref{eq:MBC}, a simple, intuitive control approach is adopted. Four separate SISO controllers, two each for IPC and TEFC, are designed to reduce the transformed moments $M_c$ and $M_s$. The system is now over-actuated, i.e., two moments, $M_c$ and $M_s$, need to be mitigated, but four control inputs, $\eta_c$, $\eta_s$, $\beta_c$, and $\beta_s$, are available. This offers the possibility of a frequency separation as a form of control allocation. To achieve this frequency separation of IPC and TEFC, inverse notch filters are implemented in the AALC controller. The 1P loads in the frequency spectrum of the blade root bending moments are addressed with the IPC control loop. The 2P loads are addressed with the trailing edge flap controller making use of the fast flap dynamics. While modern MIMO controllers, e.g., AALC extension of the $H_\infty$ control \cite{ossmann2021field,ossmann2017load} or MPC \cite{dittmer2021velocity}, have the potential to optimize the available control inputs regarding the criteria listed in Section~\ref{sec:ControllerParameterOptimization} more efficiently, this simple, intuitive control allocation is selected as the resulting controller does not employ an observer-based structure and hence does not require the design of an explicit mathematical plant model.%via strategies such as MPC, LQG or $H_\infty$ control. %Details are elaborated below.
-
-\subsubsection*{Individual Pitch Control for 1P Load Reduction}
-The IPC controller $K_{\text{IPC}}$, illustrated in the red part of Figure \ref{fig:CLdiag}, receives the blade root out-of-plane moments $M_{yc1}$, $M_{yc2}$, and $M_{yc3}$ from the rotating coordinate systems, transforming them into fixed coordinate system moments $M_c$ and $M_s$ via MBC without additional filtering. This approach obviates the need for low-pass filtering within the IPC loops, as the actuator models already provide inherent low-pass filtering characteristics. The transformed moments are scaled with $k_M = 10^{-5}$, a value chosen due to the order-of-magnitude difference between the moments and the control angles in units of radians. The scaled moments $\hat{M}_s$ and $\hat{M}_c$ are passed to two identical SISO controllers. These controllers are based on the assumption that the transformed moments become largely independent after the transformation. The LTI nature of the transformed system allows for the potential use of PI controllers. Moreover, for IPC, which focuses on mitigating low-frequency load changes, particularly the 1P loads caused mainly by wind shear, a controller with an integral gain is first tuned manually. The integral component adequately addresses the control requirements by minimizing the steady-state error of the transformed moments and thus effectively targets the minimization of the 1P loads in the rotating coordinate system. This aids in decoupling the IPC from the TEFC controller, with the TEFC used for controlling higher frequencies. The calculated control signals $\beta_c$ and $\beta_s$ are converted back to the rotating blade coordinate systems via the inverse MBC given in Equation~\eqref{eq:inverseMBC}, resulting in the three signals $\beta_{i,\text{IPC}}$. The IPC exclusively calculates individual pitch angle components, avoiding interference with collective pitch angles calculated by the baseline power controller. The pitch angle commands, passed to the pitch actuators, $\beta_{i,\text{ref}}$ are calculated by adding the collective pitch angle command $\beta_{0,\text{ref}}$ to these individual pitch reference signals. The actuator model is implemented as a first-order transfer function with time constant $\tau_{\beta}=0.1$\,s with the angle limited from -2\textdegree{} to 90\textdegree{} and the rate limited from -8\textdegree{}/s to 8\textdegree{}/s. The pitch actuator angles $\beta_i$ are then applied to the OpenFAST NREL 5MW wind turbine model.
-
-\subsubsection*{Trailing Edge Flap Control and Inverse Notch Filter for 2P Load Reduction}
-The controller for the individual trailing edge flap control $K_{\text{TEFC}}$ is constructed similarly to the IPC: the MBC and inverse MBC enclose two identical SISO controllers for the transformed moments.
-
-A key difference is that the blade root out-of-plane moment signals are filtered through an inverse notch filter before MBC processing, amplifying selected frequencies
-\begin{equation*}
-    G_{\text{iNF}}(s) = (s^2 +2k_{\text{iNF}}D\omega_{\text{iNF}}s +\omega_{\text{iNF}}^2)/ (s^2 +2D\omega_{\text{iNF}}s +\omega_{\text{iNF}}^2),\quad k_{\text{iNF}}=10,\quad D = 0.1
+    \includegraphics[width=0.8\textwidth, trim=0 0 0 13, clip]{figures/Images_Torque24/blockdiagram_OL_latex_tau2.pdf}\hspace{2pc}%
+    %\begin{minipage}[b]{\textwidth}
+    \caption[Block diagram for open-loop TEF verification tests.]{\label{fig:OLdiag} Block diagram for open-loop TEF verification tests: the power control, consisting of the gain-scheduled PI pitch control and the $k\omega_g^2$ torque control, operates in closed loop on the generator speed $\omega_g$, while all three flaps receive the same constant reference $\eta_{\text{ref}}$ in open loop. The wind $V_{\text{TC}}$ of the respective test case acts as a disturbance.}    
+    
+    
+    %\caption{\label{fig:OLdiag} Block diagram for open-loop TEF verification tests with baseline power control in closed loop and open-loop collective TEF control inputs.}
+    % \end{minipage} %BlockschaltbildopenLoop1.jpg
+    \end{figure}
+    
+    %\caption[Block diagram for open-loop TEF verification tests]{\label{fig:OLdiag} Block diagram for open-loop TEF verification tests: the baseline power control, consisting of the gain-scheduled PI pitch control and the $k\omega_g^2$ torque control, operates in closed loop on the generator speed $\omega_g$, while all three flaps receive the same constant reference $\eta_{\text{ref}}$ in open loop. The wind $V_{\text{TC}}$ of the respective test case acts as a disturbance.}
+    
+    \subsection{IPC-TEFC Implementation}
+    The main design objective of the presented AALC is the reduction of structural moments, focusing on the out-of-plane blade root bending moments. The overall controller layout is shown in Figure~\ref{fig:CLdiag}. The baseline controller, depicted in Figure~\ref{fig:OLdiag}, is enhanced with IPC, with the individual pitch demand added to the collective pitch reference, as well as TEFC which changes the TEF position. All six AALC control output signals are calculated via MBC, see Section \ref{sec:MBC}, based on the three out-of-plane blade root moments, $M_{yc1}$, $M_{yc2}$, and $M_{yc3}$, as well as the rotor azimuth $\theta_r$. This section reviews the allocation of IPC and TEFC signals and then discusses the design of these controllers. 
+    \begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/Images_Torque24/blockdiagram_CL_latex2.pdf}
+%  \begin{minipage}[b]{1\textwidth}  
+    \caption[Block diagram of the closed-loop AALC with baseline power control, IPC, and TEFC]{\label{fig:CLdiag} Block diagram of the closed-loop AALC: the power control sets the collective pitch and generator torque references. The IPC (red) transforms the blade root moments $M_{yci}$ via MBC into the tilt and yaw moments, whose controller outputs are transformed back into individual pitch demands added to $\beta_{0,\text{ref}}$. The TEFC (green) has the same structure, but the inverse notch filter $G_{\text{iNF}}$ emphasizes the 2P loads, and the outputs are the flap references $\eta_{i,\text{ref}}$.}
+    
+    % \end{minipage}
+    \end{figure}
+    
+    %
+    
+    %       \caption[Block diagram for closed-loop TEF verification tests with baseline power control, individual pitch and TEF closed loop control.]{\label{fig:CLdiag} Block diagram for closed-loop verification tests with baseline power control, individual pitch (highlighted in red) and TEF (highlighted in green) closed loop control.}
+    
+    \subsubsection*{IPC and TEFC Control Allocation}
+    As for the IPC, the rotating blade root out-of-plane moments are transformed into the fixed coordinate system via MBC, see Section~\ref{sec:MBC} and Equation~\eqref{eq:MBC}.
+    
+    Figure~\ref{fig:CLdiag} denotes $M_{yci}$ as the out-of-plane blade root moment of the $i$-th blade as inputs, and the rotor tilt moment $M_c$ and yaw moment $M_s$ in the non-rotating system as outputs. The moments $M_c$ and $M_s$ are used to calculate two cyclic control signals $q_c$ and $q_s$, i.e., $\beta_c$ and $\beta_s$ for IPC, and $\eta_c$ and $\eta_s$ for TEFC. The control signal $q_i$ of the $i$-th blade is calculated via the inverse MBC transformation in Equation~\eqref{eq:inverseMBC},
+    where the signal $q_i$ denotes $\beta_{i,\text{IPC}}$ and $\eta_{i,\text{ref}}$ in IPC and TEFC, for the $i$-th blade or flap, respectively. As for the IPC, the tilt and yaw moments are controlled independently, see Section~\ref{sec:MBC}. Four separate SISO controllers, two each for IPC and TEFC, are designed to reduce the transformed moments $M_c$ and $M_s$. The system is now over-actuated, i.e., two moments, $M_c$ and $M_s$, need to be mitigated, but four control inputs, $\eta_c$, $\eta_s$, $\beta_c$, and $\beta_s$, are available. This offers the possibility of a frequency separation as a form of control allocation. To achieve this frequency separation of IPC and TEFC, inverse notch filters are implemented in the AALC controller. The 1P loads in the frequency spectrum of the blade root bending moments are addressed with the IPC control loop. The 2P loads are addressed with the trailing edge flap controller making use of the fast flap dynamics. While modern MIMO controllers, e.g., AALC extension of the $H_\infty$ control \cite{ossmann2021field,ossmann2017load} or MPC \cite{dittmer2021velocity}, have the potential to optimize the available control inputs regarding the criteria listed in Section~\ref{sec:ControllerParameterOptimization} more efficiently, this simple, intuitive control allocation is selected as the resulting controller does not employ an observer-based structure and hence does not require the design of an explicit mathematical plant model.%via strategies such as MPC, LQG or $H_\infty$ control. %Details are elaborated below.
+    
+    \subsubsection*{Individual Pitch Control for 1P Load Reduction}
+    The IPC controller $K_{\text{IPC}}$, illustrated in the red part of Figure \ref{fig:CLdiag}, receives the blade root out-of-plane moments $M_{yc1}$, $M_{yc2}$, and $M_{yc3}$ from the rotating coordinate systems, transforming them into fixed coordinate system moments $M_c$ and $M_s$ via MBC without additional filtering. This approach obviates the need for low-pass filtering within the IPC loops, as the actuator models already provide inherent low-pass filtering characteristics. The transformed moments are scaled with $k_M = 10^{-5}$, a value chosen due to the order-of-magnitude difference between the moments and the control angles in units of radians. The scaled moments $\hat{M}_s$ and $\hat{M}_c$ are passed to two identical SISO controllers. These controllers are based on the assumption that the transformed moments become largely independent after the transformation. The LTI nature of the transformed system allows for the potential use of PI controllers. Moreover, for IPC, which focuses on mitigating low-frequency load changes, particularly the 1P loads caused mainly by wind shear, a controller with an integral gain is first tuned manually. The integral component adequately addresses the control requirements by minimizing the steady-state error of the transformed moments and thus effectively targets the minimization of the 1P loads in the rotating coordinate system. This aids in decoupling the IPC from the TEFC controller, with the TEFC used for controlling higher frequencies. The calculated control signals $\beta_c$ and $\beta_s$ are converted back to the rotating blade coordinate systems via the inverse MBC given in Equation~\eqref{eq:inverseMBC}, resulting in the three signals $\beta_{i,\text{IPC}}$. The IPC exclusively calculates individual pitch angle components, avoiding interference with collective pitch angles calculated by the baseline power controller. The pitch angle commands, passed to the pitch actuators, $\beta_{i,\text{ref}}$ are calculated by adding the collective pitch angle command $\beta_{0,\text{ref}}$ to these individual pitch reference signals. The actuator model is implemented as a first-order transfer function with time constant $\tau_{\beta}=0.1$\,s with the angle limited from -2\textdegree{} to 90\textdegree{} and the rate limited from -8\textdegree{}/s to 8\textdegree{}/s. The pitch actuator angles $\beta_i$ are then applied to the FAST NREL 5MW wind turbine model.
+    
+    \subsubsection*{Trailing Edge Flap Control and Inverse Notch Filter for 2P Load Reduction}
+    The controller for the individual trailing edge flap control $K_{\text{TEFC}}$ is constructed similarly to the IPC: the MBC and inverse MBC enclose two identical SISO controllers for the transformed moments.
+    
+    A notable difference is that the blade root out-of-plane moment signals are filtered through an inverse notch filter before MBC processing, amplifying selected frequencies:
+    \begin{equation*}
+G_{\text{iNF}}(s) = \frac{s^2 + 2k_{\text{iNF}}D\omega_{\text{iNF}}s + \omega_{\text{iNF}}^2}{s^2 + 2D\omega_{\text{iNF}}s + \omega_{\text{iNF}}^2}, \quad k_{\text{iNF}} = 10, \quad D = 0.1
 \end{equation*}
-with the frequency $\omega_{\text{iNF}} = 2 \cdot 2\pi f_r$, i.e., twice the current rotor frequency $f_r$, and $s$ being the Laplace variable. This enhances 2P load amplitudes in the signals, enabling the TEFC to predominantly respond to these loads, thus minimizing mutual influence with the IPC. Post-filtering, the three blade root out-of-plane moments $\tilde{M}_{yci}$ are transformed into the fixed coordinate system via a multiplication with $2/3 V^T_{\theta_r}$, with the resulting moments $\tilde{M}_{c}$ and $\tilde{M}_{s}$. These are both scaled with $k_M$ to $\hat{\tilde{M}}_c$ and $\hat{\tilde{M}}_s$. Initially, two proportional controllers are used, with the manually tuned proportional parameter used as a starting point for the optimization of the controller parameters. The transformed control outputs are then converted back for flap angle adjustments, with flap actuators modeled for a more rapid response than the pitch actuators, aiding in 2P load reduction. The TEF actuator is modeled as a first-order transfer function with time constant $\tau_{\eta}=0.05$\,s, with the angle limited from -10\textdegree{} to 10\textdegree{}, and the rate limited from -20\textdegree{}/s to 20\textdegree{}/s.
+where $\omega_{\text{iNF}} = 2 \cdot 2\pi f_r$ (twice the current rotor frequency $f_r$), and $s$ is the Laplace variable.
+This enhances 2P load amplitudes in the signals, enabling the TEFC to predominantly respond to these loads, thus minimizing mutual influence with the IPC. Post-filtering, the three blade root out-of-plane moments $\tilde{M}_{yci}$ are transformed into the fixed coordinate system via a multiplication with $2/3 V^T_{\theta_r}$, with the resulting moments $\tilde{M}_{c}$ and $\tilde{M}_{s}$. These are both scaled with $k_M$ to $\hat{\tilde{M}}_c$ and $\hat{\tilde{M}}_s$. Initially, two proportional controllers are used, with the manually tuned proportional parameter used as a starting point for the optimization of the controller parameters. The transformed control outputs are then converted back for flap angle adjustments, with flap actuators modeled for a more rapid response than the pitch actuators, aiding in 2P load reduction. The TEF actuator is modeled as a first-order transfer function with time constant $\tau_{\eta}=0.05$\,s, with the angle limited from -10\textdegree{} to 10\textdegree{}, and the rate limited from -20\textdegree{}/s to 20\textdegree{}/s.
 
 \subsection{IPC-TEFC Parameter Optimization} \label{sec:ControllerParameterOptimization}
 As for IPC, the AALC gains at 18\,m/s are optimized with \textit{fminsearch} followed by \textit{fmincon} with the tower constraint, for the pitch rate limit of 8\textdegree/s and with the fade-in of the IPC and TEF inputs. The procedure is as follows:
 \begin{enumerate}
-    \item A preliminary optimization of the proportional TEFC gain $K_{\text{P,TEFC}}$ is run with fixed IPC gains ($K_{\text{P,IPC}} = 0.62$, $K_{\text{I,IPC}} = 0.32$, from an IPC optimization before the fade-in was introduced). The integral and derivative gains of the TEFC, $K_{\text{I,TEFC}}$ and $K_{\text{D,TEFC}}$, are set to zero; a joint optimization of $K_{\text{D,TEFC}}$ resulted in a value close to zero ($K_{\text{D,TEFC}} = 0.002$) without a noticeable decrease of the cost. A TEF integral gain would shift the low-frequency control effort at 1P from the pitch to the flaps. It would lower the pitch activity but raise the flap activity, for a negligible blade DEL gain. It was therefore not used. For this optimization step, only \textit{fminsearch} is used to optimize the proportional gain, resulting in $K_{\text{P,TEFC}} = 0.24$.
-    \item The proportional and integral gains of the IPC and the proportional gain of the TEFC are optimized jointly at 18\,m/s, starting from the IPC gains optimized for 8\textdegree/s ($K_{\text{P,IPC}} = 1.22$, $K_{\text{I,IPC}} = 0.37$) and $K_{\text{P,TEFC}} = 0.24$ from the preliminary optimization. In this step, \textit{fminsearch} is followed by \textit{fmincon}. As the result of \textit{fminsearch} already satisfies the tower constraint, \textit{fmincon} does not change it.
+\item A preliminary optimization of the proportional TEFC gain $K_{\text{P,TEFC}}$ is run with fixed IPC gains ($K_{\text{P,IPC}} = 0.62$, $K_{\text{I,IPC}} = 0.32$, from an IPC optimization before the fade-in was introduced). The integral and derivative gains of the TEFC, $K_{\text{I,TEFC}}$ and $K_{\text{D,TEFC}}$, are set to zero; a joint optimization of $K_{\text{D,TEFC}}$ resulted in a value close to zero ($K_{\text{D,TEFC}} = 0.002$) without a noticeable decrease of the cost. A TEF integral gain would shift the low-frequency control effort at 1P from the pitch to the flaps. It would lower the pitch activity but raise the flap activity, for a negligible blade DEL gain. It was therefore not used. For this optimization step, only \textit{fminsearch} is used to optimize the proportional gain, resulting in $K_{\text{P,TEFC}} = 0.24$.
+\item The proportional and integral gains of the IPC and the proportional gain of the TEFC are optimized jointly at 18\,m/s, starting from the IPC gains optimized for 8\textdegree/s ($K_{\text{P,IPC}} = 1.22$, $K_{\text{I,IPC}} = 0.37$) and $K_{\text{P,TEFC}} = 0.24$ from the preliminary optimization. In this step, \textit{fminsearch} is followed by \textit{fmincon}. As the result of \textit{fminsearch} already satisfies the tower constraint, \textit{fmincon} does not change it.
 \end{enumerate}
 Below rated, the three gains are optimized jointly for each of the wind speeds 4, 6 and 8\,m/s, with \textit{fminsearch} only, since the tower DEL decreases below rated anyway and the tower constraint is not needed. The optimization is started from the initial gains of \cite{dittmer2024combined}, i.e., a purely integral IPC and a purely proportional TEFC, each with a gain of one.
 
 
 As for the IPC, the quality of an AALC controller is quantified via the decrease in blade root DEL. The cost function $J$ to be minimized by the AALC is the maximum of the DEL of the three blades, i.e., the same cost function as provided in Equation~\eqref{eq:costFunIPC}.
-To evaluate and quantify the impact of an AALC controller's performance, the same criteria as before are used, which can be summarized as follows:
-
-\begin{itemize}
-    \item \textbf{Blade DEL $C_{\text{DEL},b}$ and tower DEL $C_{\text{DEL,t}}$:} Reducing the blade DEL is the main incentive for using
-    IPC to decrease the PSD at 1P. Load reductions at the 1P frequency do
-    not directly influence the tower base DEL, while decreasing the PSD at the 2P frequency via the
-    flaps also decreases the tower top DEL. Therefore, a decrease in tower top DEL is observed although this criterion is not included in the objective function.  
-    \item \textbf{Power mean $C_{\bar{P}}$ and standard deviation $C_{\delta P}$:} The power criteria were also not included in the
-    optimization. As the annual energy production is typically not allowed to decrease from AALC,
-    the generated power was compared for all test cases above rated and it was found
-    that the power production loss and variance increase are negligible. % The power
-    %variance is important for the stability in small networks. The effect of the AALC controller was found to be nearly negligible.
-    \item \textbf{Actuator power $C_{\text{Act}}$:} This is the only criterion for which an increase is
-    unavoidable, due to the additional movement of the blade that
-    the IPC requires; the flap actuators are not included in this criterion. %With the activation of individual pitch control, the pitch actuator power tripled to approximately 4.5 kW for all pitch actuators.
-\end{itemize}
+To evaluate the AALC, the same criteria as for the IPC are used, see Section~\ref{subsection: IPCOptCriteria}; the flap actuators are not included in the actuator power criterion $C_{\text{Act}}$.
 As for the IPC, the optimization dataset with wind of turbulence class~A is used to optimize the parameters at 18\,m/s above rated and, in addition, at 4, 6, and 8\,m/s below rated. As before, the pitch rate limit is fixed at 8\textdegree/s. The AALC's effect is analyzed by incorporating five wind speeds in Region~II, from 4\,m/s to 11\,m/s, and nine wind speeds in Region~III, ranging from 12\,m/s to 25\,m/s. Two verification sets are created for the 14 wind speeds, with the wind fields for 11 and 13\,m/s missing in the first one: one with turbulence class~A using a different seed, and one with turbulence class~B. The vertical wind speed distribution is modeled with a power law wind profile to represent wind shear, using an exponent of 0.2. All wind fields are available in the Git repository \cite{GitRepoCodeAALC}, which also includes the code to reproduce all results presented here. 
 
 \subsection{Results} \label{subsec:ResultsTEF}
@@ -1042,25 +1035,24 @@ This section discusses both open-loop results, obtained with the simulation setu
 \subsubsection{Open-Loop Results}
 Figure~\ref{fig:OLval} shows the steady-state values, at three different TEF angles, of power $P_g$, rotor speed $\omega_r$, rotor thrust $F_{T_r}$, and blade pitch angle $\beta_{0}$ for all 14 wind speeds. Simulations at constant wind speeds are run for 660\,s to confirm the plausibility of the TEF model. Data from the initial 60\,s are excluded to avoid non-physical initialization artifacts and the mean values are calculated for each wind speed.
 \begin{figure} [htbp]\centering
-    \centering
-    % \subfloat[Power and rotor speed]{\includegraphics[width=0.65\textwidth]{figures/Images_Torque24/fig06_TEFOL_1.eps}}\\
-    % \subfloat[Rotor thrust and blade pitch]{\includegraphics[width=0.65\textwidth]{figures/Images_Torque24/fig06_TEFOL_2.eps}}
-    \includegraphics[width=0.6\textwidth]{figures/Images_Torque24/fig06_TEFOL.pdf}
-    \caption[TEF open-loop verification: Mean values for TEF deflections of -10\textdegree{}, 0\textdegree{}, and 10\textdegree{} for constant wind.]{TEF open-loop verification: Mean values for TEF deflections of -10\textdegree{}\,(\mlBlueDashDotSquare), 0\textdegree{}\,(\mlRedCircle), and 10\textdegree{}\,(\mlDarkGreenDashedDiamond) for constant wind. Region~II and Region~III marked with gray and white backgrounds, respectively. Displayed signals: Power, rotor speed, rotor thrust, and blade pitch.}
-    \label{fig:OLval}
+\centering
+% \subfloat[Power and rotor speed]{\includegraphics[width=0.65\textwidth]{figures/Images_Torque24/fig06_TEFOL_1.eps}}\\
+% \subfloat[Rotor thrust and blade pitch]{\includegraphics[width=0.65\textwidth]{figures/Images_Torque24/fig06_TEFOL_2.eps}}
+\includegraphics[width=0.55\textwidth]{figures/Images_Torque24/fig06_TEFOL.pdf}
+\caption[TEF open-loop verification: Mean values for TEF deflections of -10\textdegree{}, 0\textdegree{}, and 10\textdegree{} for constant wind.]{TEF open-loop verification: Mean values for TEF deflections of -10\textdegree{}\,(\mlBlueDashDotSquare), 0\textdegree{}\,(\mlRedCircle), and 10\textdegree{}\,(\mlDarkGreenDashedDiamond) for constant wind. Region~II and Region~III marked with gray and white backgrounds, respectively. Displayed signals: Power, rotor speed, rotor thrust, and blade pitch.}
+\label{fig:OLval}
 \end{figure}
-
 %
 The simulated power with and without TEF deflections shows the expected power characteristic curve of a wind turbine: In Region~II, both positive and negative flap deflections reduce power \(P_g\) due to decreased aerodynamic efficiency, unlike in Region~III, where the same power output is observed, as the power controller controls the pitch angle once rated wind speed is reached. Adjusting the pitch changes the aerodynamic forces. The control system can therefore maintain nominal power. This is also reflected in the rotor speed \(\omega_r\), depicted in the second plot, which is slightly lower in Region~II but unchanged in Region~III. The thrust \(F_{T_r}\) in Region~II is decreased by a negative flap angle, while the influence of a positive flap angle on the thrust is negligible: The higher lift is offset by the lower rotor speed and hence lower relative inflow velocity. The fourth plot in Figure~\ref{fig:OLval} shows the blade pitch \(\beta_{0}\), which is lower for a negative and higher for a positive TEF angle, corresponding to the lower and higher thrust force.
 
 \subsubsection{Closed-Loop Results}
 Figure~\ref{fig:PSDTEF} shows the PSD of the blade root bending moment in closed loop for the optimization dataset with a mean wind speed of 18\,m/s, the wind speed at which the AALC parameters are optimized.
 \begin{figure}[htbp]
-    \centering
-    \subfloat[Baseline (\mBlack), IPC (\mlOldBlue), and TEFC (\mlDarkGreen)]{\includegraphics[width=0.65\textwidth]{figures/figIPCThesis/fig02_PSDroot_breaky_AALCinit.eps}}\\
-    \subfloat[Baseline (\mBlack), AALC (\mlRed), and AALC optimized (\mlPink)]{\includegraphics[width=0.65\textwidth]{figures/figIPCThesis/fig02_PSDroot_breaky1c_AALC.eps}}
-    \caption[Controller comparison: Power Spectral Density of the blade~1 root out-of-plane moment of baseline PI, IPC, TEFC, AALC, and AALC with optimized parameters.]{Controller comparison: Power Spectral Density of the blade~1 root out-of-plane moment of baseline PI, IPC with $K_{\text{I,IPC}} = 1$, TEFC with $K_{\text{P,TEFC}} = 1$, AALC with $K_{\text{I,IPC}} = 1$ and $K_{\text{P,TEFC}} = 1$, and AALC with optimized parameters \(K_{\text{P,IPC}}\), \(K_{\text{I,IPC}}\), and \(K_{\text{P,TEFC}}\), see Table~\ref{tabone}. Results for turbulent wind (18 m/s mean, turbulence class A, optimization dataset).}
-    \label{fig:PSDTEF}
+\centering
+\subfloat[Baseline (\mBlack), IPC (\mlOldBlue), and TEFC (\mlDarkGreen)]{\includegraphics[width=0.55\textwidth]{figures/figIPCThesis/fig02_PSDroot_breaky_AALCinit.eps}}\\
+\subfloat[Baseline (\mBlack), AALC (\mlRed), and AALC optimized (\mlPink)]{\includegraphics[width=0.55\textwidth]{figures/figIPCThesis/fig02_PSDroot_breaky1c_AALC.eps}}
+\caption[Controller comparison: Power Spectral Density of the blade~1 root out-of-plane moment of baseline PI, IPC, TEFC, AALC, and AALC with optimized parameters.]{Controller comparison: Power Spectral Density of the blade~1 root out-of-plane moment of baseline PI, IPC with $K_{\text{I,IPC}} = 1$, TEFC with $K_{\text{P,TEFC}} = 1$, AALC with $K_{\text{I,IPC}} = 1$ and $K_{\text{P,TEFC}} = 1$, and AALC with optimized parameters \(K_{\text{P,IPC}}\), \(K_{\text{I,IPC}}\), and \(K_{\text{P,TEFC}}\), see Table~\ref{tabone}. Results for turbulent wind (18\,m/s mean, turbulence class A, optimization dataset).}
+\label{fig:PSDTEF}
 \end{figure}
 %
 IPC (blue line) and TEFC (green line) reduce the PSD of the 1P and 2P loads, respectively, compared to the baseline (black line): IPC alone reduces the 1P peak by 97.4\%, but increases the 2P peak by 29.8\%, while TEFC alone reduces the 2P peak by 76.8\% and the 1P peak by 38.3\%. These PSDs are obtained with the initially used AALC parameters with the original setting of a purely integral IPC and a purely proportional TEFC feedback, both set to values of one. In a second step, the three parameters \(K_{\text{P,IPC}}\), \(K_{\text{I,IPC}}\), and \(K_{\text{P,TEFC}}\) are optimized at 18\,m/s, subject to the constraint that the tower base DEL does not exceed that of the baseline, resulting in an IPC PI controller with $K_{\text{P,IPC}} = 0.082$ and $K_{\text{I,IPC}} = 0.669$ and a TEFC P controller with $K_{\text{P,TEFC}} = 0.641$. An optimization started from the initial parameters instead of the optimized IPC parameters converges to the same cost.
@@ -1068,75 +1060,67 @@ IPC (blue line) and TEFC (green line) reduce the PSD of the 1P and 2P loads, res
 Figure~\ref{fig:PSDTEF}\,(b) demonstrates that considerable improvement with respect to the baseline controller is possible using the suggested AALC design: The combined IPC-TEFC with the original setting of a purely integral IPC and proportional TEFC feedback reduces the PSD at 1P by 97.0\%, and at 2P by 75.3\%. With the optimized parameters, the reduction with respect to the baseline is 94.9\% at 1P and 67.3\% at 2P, i.e., the residual peaks are larger than with the initial setting. The cost function, the largest of the three blade DELs, is nevertheless decreased from $J = 0.778$ for the initial controller to $J = 0.773$ for the optimized one, as the optimized controller reduces the DELs of the three blades more evenly (by 22.7\% to 23.3\%, compared to 22.2\% to 25.1\% with the initial setting). At the same time, the optimized AALC requires less pitch activity than the optimized IPC without TEF: the standard deviation of the pitch rate is 2.14\textdegree/s compared to 2.98\textdegree/s.
 From this study, it seems unlikely that a parameter optimization of the suggested, carefully designed controller can decrease the blade damage equivalent loads considerably further. Further investigations might be made with respect to how much improvement is achievable with a more sophisticated MIMO controller.
 
-%
-Table~\ref{tabone} contains six evaluation criteria to quantify the effect of the AALC: blade, tower base, and tower top DEL, mean of generated power $\bar{P}_{g}$, its standard deviation $\delta P$, and actuator power $C_{\text{Act}}$, Equation~\eqref{eq:CAct}, normalized by simulations without AALC for the same wind test cases. These are the criteria provided in Section~\ref{sec:ControllerParameterOptimization}, which are the same objectives shown for IPC without TEFs in Table~\ref{tab:IPC_summary} for wind speed ranges for above rated wind. For that table, the parameters are fixed. Here they vary as follows:
+Table~\ref{tabone} contains six evaluation criteria to quantify the effect of the AALC: blade, tower base, and tower top DEL, mean of generated power $\bar{P}_{g}$, its standard deviation $\delta P$, and actuator power $C_{\text{Act}}$, Equation~\eqref{eq:CAct}, normalized by simulations without AALC for the same wind test cases. These are the criteria provided in Section~\ref{sec:ControllerParameterOptimization}, which are the same objectives shown for IPC without TEFs in Table~\ref{tab:IPC_summary} for the above rated wind speed ranges. For that table, the parameters are fixed. Here they vary as follows:
 \begin{itemize}
-    \item For wind speeds of 10\,m/s and above, the parameters optimized at 18\,m/s ($K_{\text{P,IPC}} = 0.082$, $K_{\text{I,IPC}} = 0.669$, and $K_{\text{P,TEFC}} = 0.641$) are used.
-    \item For the datasets with wind speeds of 4\,m/s, 6\,m/s, and 8\,m/s, the AALC parameters are scheduled with the parameters optimized separately. The parameters were set to
-    \begin{itemize}
-        \item for  4\,m/s to $K_{\text{P,IPC}} = 0.422$,  $K_{\text{I,IPC}} = 0.959$,  $K_{\text{P,TEFC}} =  2.028$,
-        \item for  6\,m/s to $K_{\text{P,IPC}} =2.038$,  $K_{\text{I,IPC}} = 1.437$,  $K_{\text{P,TEFC}} = 2.970$, and
-        \item for  8\,m/s to $K_{\text{P,IPC}} =-0.043$,  $K_{\text{I,IPC}} = 0.826 $,  $K_{\text{P,TEFC}} = 4.939$.
-    \end{itemize}
+\item For wind speeds of 10\,m/s and above, the parameters optimized at 18\,m/s ($K_{\text{P,IPC}} = 0.082$, $K_{\text{I,IPC}} = 0.669$, and $K_{\text{P,TEFC}} = 0.641$) are used. These parameters are found to work well on all three datasets and for all wind speeds between 10\,m/s and 25\,m/s.
+\item For the datasets with wind speeds of 4\,m/s, 6\,m/s, and 8\,m/s, the AALC parameters are scheduled with the parameters optimized separately. The gains are $K_{\text{P,IPC}} = 0.422$, $K_{\text{I,IPC}} = 0.959$, $K_{\text{P,TEFC}} = 2.028$ for 4\,m/s; $K_{\text{P,IPC}} = 2.038$, $K_{\text{I,IPC}} = 1.437$, $K_{\text{P,TEFC}} = 2.970$ for 6\,m/s; and $K_{\text{P,IPC}} = -0.043$, $K_{\text{I,IPC}} = 0.826$, $K_{\text{P,TEFC}} = 4.939$ for 8\,m/s. The wide spread and partly large values of these gains indicate overfitting to the optimization dataset, which is confirmed by the verification datasets in Table~\ref{tabone}.
 \end{itemize}
-These controllers are applied on FAST and the criteria are calculated from the obtained closed-loop data. Averages over five wind speed ranges are derived: all wind speeds, the wind speeds below and above rated, the wind speeds from 18\,m/s, and the optimization wind speed of 18\,m/s. Unlike in \cite{dittmer2024combined}, where W\"ohler exponents of 8 and 3 were used, the DELs are calculated with the exponents of 10 and 4 used throughout this thesis and evaluated from 60\,s onward, so that the values differ from those published there.
-% \caption[Evaluation criteria for IPC: Mean values of the optimization and verification datasets over above rated wind speed ranges]{\label{tab:IPC_summary} Evaluation criteria for IPC: Mean values of the optimization and verification datasets over above rated wind speed ranges, normalized by the baseline PI without IPC; values below 1 indicate a reduction. IPC gains optimized at 18\,m/s with the pitch rate limit 8\textdegree/s for all wind speeds: $K_{\text{P,IPC}} = 1.222$ and $K_{\text{I,IPC}} = 0.370$. Criteria are blade, tower base and tower top DELs, power mean and standard deviation, and pitch actuator power. The first verification set has no wind field for 13\,m/s.}
-
+These controllers are applied on FAST and the criteria are calculated from the obtained closed-loop data. Averages over five wind speed ranges are derived: all wind speeds, the wind speeds below and above rated, the wind speeds from 18\,m/s upwards, and the optimization wind speed of 18\,m/s. Unlike in \cite{dittmer2024combined}, where W\"ohler exponents of 8 and 3 were used, the DELs are calculated with the exponents of 10 and 4 used throughout this thesis and evaluated from 60\,s onward, so that the values differ from those published there.
 % Created by makeAALC_SummaryTable on 2026-10-26
 \begin{table}[h]
-    \centering
-    
-    \caption[Evaluation criteria for AALC: Mean values of the optimization and verification datasets over different wind speed ranges.]{Evaluation criteria for AALC: Mean values of the optimization and verification datasets over different wind speed ranges, normalized by the baseline PI; values below 1 indicate a reduction. From 10\,m/s on, the AALC gains optimized at 18\,m/s are used: $K_{\text{P,IPC}} = 0.082$, $K_{\text{I,IPC}} = 0.669$ and $K_{\text{P,TEFC}} = 0.641$; below, the gains are scheduled with the gains optimized at 4, 6 and 8\,m/s. Criteria are blade, tower base and tower top DELs, power mean and standard deviation, and pitch actuator power (not given below rated, where the baseline actuator power is close to zero). The first verification set has no wind fields for 11 and 13\,m/s.}
-    \begin{tabular}{@{}l*{8}{c}@{}}
-        \toprule
-        Wind speeds & Dataset & Turb. class & $C_{\text{DEL},b}$ & $C_{\text{DEL},t,\text{Base}}$ & $C_{\text{DEL},t,\text{Top}}$ & $C_{\bar{P}}$ & $C_{\delta P}$ & $C_{\text{Act}}$ \\
-        \midrule
-        \multirow{3}{*}{All (4--25\,m/s)} & Optim. & A & 0.77 & 0.98 & 0.89 & 0.99 & 1.02 & 4.54 \\
-        & Verif. 1 & A & 0.84 & 0.98 & 0.91 & 0.99 & 1.00 & 4.60 \\
-        & Verif. 2 & B & 0.80 & 0.99 & 0.89 & 0.99 & 1.00 & 4.73 \\
-        \midrule
-        \multirow{3}{*}{\begin{tabular}[c]{@{}l@{}}Below rated\\(4--11\,m/s)\end{tabular}}& Optim. & A & 0.80 & 0.94 & 0.89 & 0.98 & 1.00 & -- \\
-        & Verif. 1 & A & 0.98 & 0.93 & 0.93 & 0.97 & 0.98 & -- \\
-        & Verif. 2 & B & 0.84 & 0.96 & 0.89 & 0.98 & 0.98 & -- \\
-        \midrule
-        \multirow{3}{*}{\begin{tabular}[c]{@{}l@{}}Above rated\\(12--25\,m/s)\end{tabular}} & Optim. & A & 0.76 & 1.00 & 0.89 & 1.00 & 1.02 & 3.86 \\
-        & Verif. 1 & A & 0.77 & 1.00 & 0.90 & 1.00 & 1.01 & 3.85 \\
-        & Verif. 2 & B & 0.78 & 1.01 & 0.89 & 1.00 & 1.02 & 4.02 \\
-        \midrule
-        \multirow{3}{*}{18--25\,m/s} & Optim. & A & 0.74 & 1.00 & 0.90 & 1.00 & 1.00 & 3.99 \\
-        & Verif. 1 & A & 0.74 & 1.00 & 0.92 & 1.00 & 1.00 & 3.89 \\
-        & Verif. 2 & B & 0.73 & 1.02 & 0.91 & 1.00 & 1.00 & 4.19 \\
-        \midrule
-        \multirow{3}{*}{18\,m/s} & Optim. & A & 0.79 & 1.00 & 0.86 & 1.00 & 0.99 & 3.64 \\
-        & Verif. 1 & A & 0.79 & 1.00 & 0.90 & 1.00 & 1.00 & 3.49 \\
-        & Verif. 2 & B & 0.78 & 1.06 & 0.87 & 1.00 & 1.00 & 3.77 \\
-        \bottomrule
-    \end{tabular}
-    \label{tabone}
+\centering
+
+\caption[Evaluation criteria for AALC: Mean values of the optimization and verification datasets over different wind speed ranges.]{Evaluation criteria for AALC: Mean values of the optimization and verification datasets over different wind speed ranges, normalized by the baseline PI; values below 1 indicate a reduction. From 10\,m/s on, the AALC gains optimized at 18\,m/s are used: $K_{\text{P,IPC}} = 0.082$, $K_{\text{I,IPC}} = 0.669$ and $K_{\text{P,TEFC}} = 0.641$; below, the gains are scheduled with the gains optimized at 4, 6 and 8\,m/s. Criteria are blade, tower base and tower top DELs, power mean and standard deviation, and pitch actuator power (not given below rated, where the baseline actuator power is close to zero). The first verification set has no wind fields for 11 and 13\,m/s.}
+\begin{tabular}{@{}l*{8}{c}@{}}
+    \toprule
+    Wind speeds & Dataset & Turb. class & $C_{\text{DEL},b}$ & $C_{\text{DEL},t,\text{Base}}$ & $C_{\text{DEL},t,\text{Top}}$ & $C_{\bar{P}}$ & $C_{\delta P}$ & $C_{\text{Act}}$ \\
+    \midrule
+    \multirow{3}{*}{All (4--25\,m/s)} & Optim. & A & 0.77 & 0.98 & 0.89 & 0.99 & 1.02 & 4.54 \\
+    & Verif. 1 & A & 0.84 & 0.98 & 0.91 & 0.99 & 1.00 & 4.60 \\
+    & Verif. 2 & B & 0.80 & 0.99 & 0.89 & 0.99 & 1.00 & 4.73 \\
+    \midrule
+    \multirow{3}{*}{\begin{tabular}[c]{@{}l@{}}Below rated\\(4--11\,m/s)\end{tabular}}& Optim. & A & 0.80 & 0.94 & 0.89 & 0.98 & 1.00 & -- \\
+    & Verif. 1 & A & 0.98 & 0.93 & 0.93 & 0.97 & 0.98 & -- \\
+    & Verif. 2 & B & 0.84 & 0.96 & 0.89 & 0.98 & 0.98 & -- \\
+    \midrule
+    \multirow{3}{*}{\begin{tabular}[c]{@{}l@{}}Above rated\\(12--25\,m/s)\end{tabular}} & Optim. & A & 0.76 & 1.00 & 0.89 & 1.00 & 1.02 & 3.86 \\
+    & Verif. 1 & A & 0.77 & 1.00 & 0.90 & 1.00 & 1.01 & 3.85 \\
+    & Verif. 2 & B & 0.78 & 1.01 & 0.89 & 1.00 & 1.02 & 4.02 \\
+    \midrule
+    \multirow{3}{*}{18--25\,m/s} & Optim. & A & 0.74 & 1.00 & 0.90 & 1.00 & 1.00 & 3.99 \\
+    & Verif. 1 & A & 0.74 & 1.00 & 0.92 & 1.00 & 1.00 & 3.89 \\
+    & Verif. 2 & B & 0.73 & 1.02 & 0.91 & 1.00 & 1.00 & 4.19 \\
+    \midrule
+    \multirow{3}{*}{18\,m/s} & Optim. & A & 0.79 & 1.00 & 0.86 & 1.00 & 0.99 & 3.64 \\
+    & Verif. 1 & A & 0.79 & 1.00 & 0.90 & 1.00 & 1.00 & 3.49 \\
+    & Verif. 2 & B & 0.78 & 1.06 & 0.87 & 1.00 & 1.00 & 3.77 \\
+    \bottomrule
+\end{tabular}
+\label{tabone}
 \end{table}
 
 While load reduction is also achievable below rated wind speed, Table~\ref{tabone} shows that the control parameters that worked well on the optimization set reduced the loads on the first verification set only marginally: the blade DEL is reduced by 20\% for the optimization set and by 16\% for the second verification set, but only by 2\% for the first verification set, i.e., the parameters optimized below rated do not carry over reliably to other wind fields. As the baseline pitch angle is almost constant for below rated wind speeds, the baseline actuator power is close to zero and no meaningful ratio is obtained for the actuator criterion. Nevertheless, some improvements can be seen: the tower base DEL is reduced by 4\% to 7\% and the tower top DEL by 7\% to 11\%. For all datasets, a decrease in power is observed: the mean power is decreased by 2\% to 3\%, as the flap and pitch deflections reduce the aerodynamic efficiency, see Figure~\ref{fig:OLval}. This makes the application of TEFs during periods with below rated wind speeds economically non-viable. No further investigation of finding suitable controller parameters for this range is hence conducted.
 
 The following analysis focuses on the above rated wind speed ranges. The reduction values achieved with IPC without TEFs from Table~\ref{tab:IPC_summary} are also provided here for direct comparison. The blade root out-of-plane moments, quantified with the criterion $C_{\text{DEL},b}$, the sum of the blade DELs, decrease as follows:
 \begin{itemize}
-    \item For the mean value of all above rated wind speeds, compared to the baseline PI, the blade DEL criterion $C_{\text{DEL},b}$ decreases by 22\% (on the second verification set) to 24\% (on the optimization set). The corresponding reductions achieved by IPC are 21\% to 23\%. 
-    \item If only wind speeds from 18\,m/s on are considered, the loads are decreased by 26\% (on the two sets with turbulence class A) to 27\% (on the set with turbulence class~B), with the corresponding reduction range for IPC being 24\% to 25\%.
-    \item Finally, if only the runs with a wind speed of 18~m/s are considered, which includes the optimization set that was used to derive the controller parameters, the reduction amounts to 21\% to 22\%, with the largest reduction again observed for the second verification set of turbulence class~B. 
+\item For the mean value of all above rated wind speeds, compared to the baseline PI, the blade DEL criterion $C_{\text{DEL},b}$ decreases by 22\% (on the second verification set) to 24\% (on the optimization set). The corresponding reductions achieved by IPC are 21\% to 23\%. 
+\item If only wind speeds from 18\,m/s upward are considered, the loads are decreased by 26\% (on the two sets with turbulence class A) to 27\% (on the set with turbulence class~B), with the corresponding reduction range for IPC being 24\% to 25\%.
+\item Finally, if only the runs with a wind speed of 18~m/s are considered, which includes the optimization set that was used to derive the controller parameters, the reduction amounts to 21\% to 22\%, with the largest reduction again observed for the second verification set of turbulence class~B. 
 \end{itemize} 
 Including all wind speeds, the blade DEL is reduced by 16\% to 23\%. The parameters optimized at a single wind speed carry over to the whole of Region~III and to both verification sets, so that no gain scheduling is required above rated. Compared to the load reduction achieved with IPC, a small further improvement of up to 2 percentage points is observed for the objective $C_{\text{DEL},b}$.
 %
 Regarding the tower DELs, quantified with the objectives $C_{\text{DEL},t,\text{Base}}$ and $C_{\text{DEL},t,\text{Top}}$, the following influence of the AALC is observed:
 \begin{itemize}
-    \item The tower base DEL is not changed considerably above rated, with criteria between 1.00 and 1.01; the largest increase of a single wind speed is 6\% at 18\,m/s for turbulence class~B. Above rated and at 18\,m/s, the IPC values in Table~\ref{tab:IPC_summary} happen to be identical to the AALC ones in Table~\ref{tabone} for this objective.
-    \item The tower top DEL, in contrast, is reduced by 10\% to 11\% on average above rated, 8\% to 10\% for the wind speed range above 18\,m/s, and by 10\% to 14\% at 18\,m/s. This is noticeably more than by the IPC alone, where the corresponding numbers are 7\% above rated, 5\% to 7\% and 8\% to 10\%. 
+\item The tower base DEL is not changed considerably above rated, with criteria between 1.00 and 1.01; the largest increase of a single wind speed is 6\% at 18\,m/s for turbulence class~B. Above rated and at 18\,m/s, the IPC values in Table~\ref{tab:IPC_summary} happen to be identical to the AALC ones in Table~\ref{tabone} for this objective.
+\item The tower top DEL, in contrast, is reduced by 10\% to 11\% on average above rated, 8\% to 10\% from 18\,m/s upward, and by 10\% to 14\% at 18\,m/s. This is noticeably more than by the IPC alone, where the corresponding numbers are 7\% above rated, 5\% to 7\% and 8\% to 10\%. 
 \end{itemize}
 %
-The evaluation of the power criteria confirms that the AALC leads only to negligible changes in both power mean and variance above rated. The additional movement of the blade demanded by the IPC component of the AALC is the only criterion leading to an unavoidable increase, similar to the IPC scheme discussed in the previous sections. However, the objective $C_{\text{Act}}$ is another criterion where AALC outperforms IPC: 
+The evaluation of the power criteria confirms that the AALC leads only to negligible changes in both power mean and variance above rated. The actuator power is the only criterion with an unavoidable increase, caused by the additional blade pitch movement demanded by the IPC component of the AALC, similar to the IPC scheme discussed in the previous sections. However, the objective $C_{\text{Act}}$ is another criterion where AALC outperforms IPC: 
 \begin{itemize}
-    \item Above rated, the actuator power is increased by a factor of 3.9 to 4.0, and from 18\,m/s on by a factor of 3.9 to 4.2. The corresponding values for IPC are 5.4 to 5.7, and 5.8 to 6.0.
-    \item If only the simulations at a wind speed of 18\,m/s are considered, these values are lower as the additional actuator demand increases with higher wind speeds: They are 3.5 to 3.8 for AALC and 5.0 for IPC.
+\item Above rated, the actuator power is increased by a factor of 3.9 to 4.0, and from 18\,m/s upward by a factor of 3.9 to 4.2. The corresponding values for IPC are 5.4 to 5.7, and 5.8 to 6.0.
+\item If only the simulations at a wind speed of 18\,m/s are considered, these values are lower as the additional actuator demand increases with higher wind speeds: they are 3.5 to 3.8 for AALC and 5.0 for IPC.
 \end{itemize}
-In summary, when considering above-rated wind speeds, AALC outperforms IPC: it provides an additional reduction in blade DELs of up to 2 percentage points and in tower top DELs of up to 4 percentage points, and it decreases the actuator criterion $C_{\text{Act}}$ by about 30\%. To assess the overall performance of AALC and IPC with regard to the qLMPC CPC scheme, the following section presents a comparison of all three investigated algorithms on load reduction and power standard deviation at different pitch rate limits.
+In summary, when considering above-rated wind speeds, AALC outperforms IPC: it provides an additional reduction in blade DELs of up to 2 percentage points and in tower top DELs of up to 4 percentage points, and it decreases the actuator criterion $C_{\text{Act}}$ by up to 30\%. To assess the overall performance of AALC and IPC with regard to the qLMPC CPC scheme, the following section presents a comparison of all three investigated algorithms on load reduction and power standard deviation at different pitch rate limits.
 
 
 %The resulting closed loop simulation results are referred to in this chapter as qLMPC (Mdl2), qLMPC (FAST) and qLMPC smooth (FAST). All of them were tested with three different pitch rate limits,  4\textdegree/s, 8\textdegree/s, and 13\textdegree/s.
@@ -1156,16 +1140,16 @@ used as its prediction model, for turbulent wind with a mean of 18\,m/s. Without
 mismatch, this qLMPC (Mdl2) data showed large improvements over the PI baseline across all evaluated pitch rate limits.
 As presented in Table~\ref{tab:stddev_unified}, 
 \begin{list}
-    {-}{\setlength{\topsep}{5pt}\setlength{\partopsep}{5pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
-    \item the standard deviation of the tower fore-aft acceleration was reduced
-    by factors of 2.58, 3.82, and 4.14 for the pitch rate limits of 4\textdegree/s, 8\textdegree/s, and
-    13\textdegree/s, respectively.
-    %\item  This corresponds  corresponding to reductions of 61\%, 74\%, and 76\% relative to the PI baseline at 8\textdegree/s). 
-    \item Similarly, the power error standard deviation dropped dramatically
-    by factors of 6.42, 10.29, and 11.35 (reductions between 84\% and 91\%), 
-    \item and the rotor speed
-    standard deviation showed matching improvements with reductions up to a factor of 11.40 at the
-    13\textdegree/s rate limit. 
+{-}{\setlength{\topsep}{5pt}\setlength{\partopsep}{5pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
+\item the standard deviation of the tower fore-aft acceleration was reduced
+by factors of 2.58, 3.82, and 4.14 for the pitch rate limits of 4\textdegree/s, 8\textdegree/s, and
+13\textdegree/s, respectively.
+%\item  This corresponds  corresponding to reductions of 61\%, 74\%, and 76\% relative to the PI baseline at 8\textdegree/s). 
+\item Similarly, the power error standard deviation dropped dramatically
+by factors of 6.42, 10.29, and 11.35 (reductions between 84\% and 91\%), 
+\item and the rotor speed
+standard deviation showed matching improvements with reductions up to a factor of 11.40 at the
+13\textdegree/s rate limit. 
 \end{list}
 These improvements did not hold up when the controller was applied to the FAST model of the NREL 5MW
 turbine. The original qLMPC design increased the power tracking error instead of reducing it, mainly due to the single-point hub height wind speed used for scheduling, while the FAST rotor averages the fluctuations of a full wind field, and additionally due to the modes of FAST, which are not contained in the prediction model.
@@ -1181,45 +1165,44 @@ qLMPC regarding tower acceleration and power standard deviation reduction.
 Therefore, the notch filter and smooth designs are combined with the IPC of Section~\ref{section:Individal Pitch PI Control}, with the gains scaled as described in Section~\ref{sec:qLMPCFAST}. Figure~\ref{fig:CtrlCmpFASTIPC} and Table~\ref{tab:CtrlComparisonFASTNTM18B_PI_flapNotch_flapNotchIPC} show the effect of the IPC on the qLMPC notch filter and smooth designs in the time domain. The turbulent wind field of Section~\ref{quasiLPVMPCResults} and a pitch rate limit of 13\textdegree/s are used. Note that the bar and Pareto plots below are based on the second verification set and a pitch rate limit of 8\textdegree/s.
 The following can be observed from Figure~\ref{fig:CtrlCmpFASTIPC} where the baseline PI is depicted as a blue line, the qLMPC design as an orange line, and the combination of qLMPC and IPC as a yellow line. Table~\ref{tab:CtrlComparisonFASTNTM18B_PI_flapNotch_flapNotchIPC} summarizes the findings from the comparison of the five controller setups:
 \begin{itemize}
-    \item All four qLMPC algorithms show a considerable decrease in the standard deviation of rotor speed and power tracking error: Compared to the baseline PI, the standard deviations of the rotor speed and of the power tracking error are reduced by factors of 3.8 and 3.3 without IPC and of 3.7 and 3.3 with IPC. For the smooth design, the factors are 2.1 and 2.0 without and 2.2 and 2.0 with IPC. Regarding these criteria, adding the IPC has little influence on the already good improvement.
-    \item  The tower acceleration and the tower base DEL increase slightly further by 4\%: without IPC, they are increased by 35\% and 27\%, with IPC by 40\% and 31\%. For the smooth design, the increases are smaller, 16\% and 12\% without and 20\% and 15\% with IPC.
-    \item  However, the qLMPC-IPC, like the PI IPC, reduces the standard deviation of the blade root out-of-plane moment by 23\% and the blade DEL by 18\%, i.e.\ to 14\% below that of the baseline PI controller. For the smooth design, the reductions are 23\% and 19\%, i.e.\ to 19\% below the baseline. 
-    \item The trade-off is that adding the IPC increases the blade 1 pitch rate by 15\%, to 6.2 times that of the baseline PI (5.4 without IPC). For the smooth design, the pitch rate is considerably lower, 2.3 times that of the baseline without and 3.9 times with IPC.  
+\item All four qLMPC algorithms show a considerable decrease in the standard deviation of rotor speed and power tracking error: Compared to the baseline PI, the standard deviations of the rotor speed and of the power tracking error are reduced by factors of 3.8 and 3.3 without IPC and of 3.7 and 3.3 with IPC. For the smooth design, the factors are 2.1 and 2.0 without and 2.2 and 2.0 with IPC. Regarding these criteria, adding the IPC has little influence on the already good improvement.
+\item  The tower acceleration and the tower base DEL increase slightly further by 4\%: without IPC, they are increased by 35\% and 27\%, with IPC by 40\% and 31\%. For the smooth design, the increases are smaller, 16\% and 12\% without and 20\% and 15\% with IPC.
+\item  However, the qLMPC-IPC, like the PI IPC, reduces the standard deviation of the blade root out-of-plane moment by 23\% and the blade DEL by 18\%, i.e., 14\% below that of the baseline PI controller. For the smooth design, the reductions are 23\% and 19\%, i.e., 19\% below the baseline. 
+\item The trade-off is that adding the IPC increases the blade 1 pitch rate, differenced over 0.04\,s, by 15\%, to 6.2 times that of the baseline PI (5.4 without IPC). For the smooth design, the pitch rate is considerably lower, 2.3 times that of the baseline without and 3.9 times with IPC.  
 \end{itemize}
 Both combined qLMPC-IPC designs are thus able to reduce the power standard deviation and the blade DEL. The latter was not achieved with the qLMPC with collective pitch control. However, these improvements come at the price of a further, albeit small, increase in tower DEL and a considerable increase in pitch rate, both of which are smaller for the smooth design.
 %
 \begin{figure} [htbp]
-    \subfloat[Notch filter design]{\includegraphics[width=0.495\textwidth,trim={0.cm 0cm 0cm 0.5cm}, clip]{figures/figDirFASTthesis/cmpCtrlFASTthesis_NTM18B_PI_flapNotch_flapNotchIPC.eps}}\hfill
-    \subfloat[Smooth design]{\includegraphics[width=0.495\textwidth,,trim={0.cm 0cm 0cm 0.5cm}, clip]{figures/figDirFASTthesis/cmpCtrlFASTthesis_NTM18B_PI_flapNotchSmooth12_flapNotchSmooth12IPC.eps}}\hfill
-    \caption[Controller comparison on FAST: baseline PI vs. qLMPC designs without and with IPC for turbulent wind (18\,m/s mean, turbulence class B).]
-    {Controller comparison on FAST: baseline PI (\mlBlue) vs. qLMPC designs without (\mlOrange) and with IPC (\mlYellow) for turbulent wind (18\,m/s mean, turbulence class B), pitch rate limit 13\textdegree/s. Displayed signals: freestream wind speed, generator torque, blade 1 pitch angle, rotor speed, tower fore-aft acceleration, generator power with its reference (\mlBlackDashed), and blade 1 root out-of-plane moment.}
-    \label{fig:CtrlCmpFASTIPC}
+\subfloat[Notch filter design]{\includegraphics[width=0.495\textwidth,trim={0.cm 0cm 0cm 0.5cm}, clip]{figures/figDirFASTthesis/cmpCtrlFASTthesis_NTM18B_PI_flapNotch_flapNotchIPC.eps}}\hfill
+\subfloat[Smooth design]{\includegraphics[width=0.495\textwidth,,trim={0.cm 0cm 0cm 0.5cm}, clip]{figures/figDirFASTthesis/cmpCtrlFASTthesis_NTM18B_PI_flapNotchSmooth12_flapNotchSmooth12IPC.eps}}\hfill
+\caption[Controller comparison on FAST: baseline PI vs. qLMPC designs without and with IPC for turbulent wind (18\,m/s mean, turbulence class B).]
+{Controller comparison on FAST: baseline PI (\mlBlue) vs. qLMPC designs without (\mlOrange) and with IPC (\mlYellow) for turbulent wind (18\,m/s mean, turbulence class B), pitch rate limit 13\textdegree/s. Displayed signals: freestream wind speed, generator torque, blade 1 pitch angle, rotor speed, tower fore-aft acceleration, generator power with its reference (\mlBlackDashed), and blade 1 root out-of-plane moment.}
+\label{fig:CtrlCmpFASTIPC}
 \end{figure}
 %
 \begin{table}[htbp]
-    \centering
-    \small
-    \setlength{\tabcolsep}{4pt}
-    \caption[Controller comparison on FAST, 18\,m/s turbulent (class B): notch filter design and smooth design, each without and with IPC.]{Controller comparison on FAST v8.16, 18\,m/s turbulent (class B), pitch rate limit 13\textdegree/s, notch filter design and smooth design, each without and with IPC. Top: standard deviations of the tower fore-aft acceleration, the power tracking error, the rotor speed, the blade 1 pitch rate (differenced over 0.04\,s), and the blade root out-of-plane (OoP) moment (mean of the blades). Bottom: damage equivalent loads of the tower base (W\"ohler exponent 4) and the blade root (exponent 10, maximum of the blades). Values in parentheses: ratio of the baseline PI value to the controller value; values above 1 indicate an improvement. Best values are marked in bold.}
-    \label{tab:CtrlComparisonFASTNTM18B_PI_flapNotch_flapNotchIPC}
-    \begin{tabular}{l rrrrr}
-        \toprule
-        &  & \multicolumn{2}{c}{Notch filter design} & \multicolumn{2}{c}{Smooth design} \\
-        \cmidrule(lr){3-4} \cmidrule(lr){5-6}
-        Signal & Baseline PI & w/o IPC & w/ IPC & w/o IPC & w/ IPC \\
-        \midrule
-        Tower acc.\ (m/s$^2$) & \textbf{0.1712} & 0.2310 (0.74) & 0.2393 (0.72) & 0.1990 (0.86) & 0.2046 (0.84) \\
-        Power error (kW) & 59.60 & \textbf{17.90 (3.33)} & 18.08 (3.30) & 29.18 (2.04) & 29.08 (2.05) \\
-        Rotor speed (rpm) & 0.2460 & \textbf{0.0653 (3.77)} & 0.0660 (3.73) & 0.1145 (2.15) & 0.1141 (2.16) \\
-        Blade 1 pitch rate (\textdegree/s) & \textbf{0.50} & 2.71 (0.18) & 3.11 (0.16) & 1.16 (0.43) & 1.93 (0.26) \\
-        Blade root OoP moment (kNm) & 1574 & 1559 (1.01) & 1207 (1.30) & 1548 (1.02) & \textbf{1188 (1.32)} \\
-        \midrule
-        Tower base DEL (kNm) & \textbf{15394} & 19493 (0.79) & 20232 (0.76) & 17172 (0.90) & 17728 (0.87) \\
-        Blade root DEL (kNm) & 6002 & 6249 (0.96) & 5145 (1.17) & 6019 (1.00) & \textbf{4871 (1.23)} \\
-        \bottomrule
-    \end{tabular}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption[Controller comparison on FAST, 18\,m/s turbulent (class B): notch filter design and smooth design, each without and with IPC.]{Controller comparison on FAST v8.16, 18\,m/s turbulent (class B), pitch rate limit 13\textdegree/s, notch filter design and smooth design, each without and with IPC. Top: standard deviations of the tower fore-aft acceleration, the power tracking error, the rotor speed, the blade 1 pitch rate (differenced over 0.04\,s), and the blade root out-of-plane (OoP) moment (mean of the blades). Bottom: damage equivalent loads of the tower base (W\"ohler exponent 4) and the blade root (exponent 10, maximum of the blades). Values in parentheses: ratio of the baseline PI value to the controller value; values above 1 indicate an improvement. Best values are marked in bold, second-best values are underlined.}
+\label{tab:CtrlComparisonFASTNTM18B_PI_flapNotch_flapNotchIPC}
+\begin{tabular}{l rrrrr}
+    \toprule
+    &  & \multicolumn{2}{c}{Notch filter design} & \multicolumn{2}{c}{Smooth design} \\
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6}
+    Signal & Baseline PI & w/o IPC & w/ IPC & w/o IPC & w/ IPC \\
+    \midrule
+    Tower acc.\ (m/s$^2$) & \textbf{0.1712} & 0.2310 (0.74) & 0.2393 (0.72) & \underline{0.1990 (0.86)} & 0.2046 (0.84) \\
+    Power error (kW) & 59.60 & \textbf{17.90 (3.33)} & \underline{18.08 (3.30)} & 29.18 (2.04) & 29.08 (2.05) \\
+    Rotor speed (rpm) & 0.2460 & \textbf{0.0653 (3.77)} & \underline{0.0660 (3.73)} & 0.1145 (2.15) & 0.1141 (2.16) \\
+    Blade 1 pitch rate (\textdegree/s) & \textbf{0.50} & 2.71 (0.18) & 3.11 (0.16) & \underline{1.16 (0.43)} & 1.93 (0.26) \\
+    Blade root OoP moment (kNm) & 1574 & 1559 (1.01) & \underline{1207 (1.30)} & 1548 (1.02) & \textbf{1188 (1.32)} \\
+    \midrule
+    Tower base DEL (kNm) & \textbf{15394} & 19493 (0.79) & 20232 (0.76) & \underline{17172 (0.90)} & 17728 (0.87) \\
+    Blade root DEL (kNm) & 6002 & 6249 (0.96) & \underline{5145 (1.17)} & 6019 (1.00) & \textbf{4871 (1.23)} \\
+    \bottomrule
+\end{tabular}
 \end{table}
-%
 All seven designs are compared for the same wind, the turbulent 18\,m/s wind of the
 second verification set (IEC turbulence class~B), with the pitch rate limits 4\textdegree/s,
 8\textdegree/s, and 13\textdegree/s. The qLMPC is evaluated on the simplified model Mdl2 as the
@@ -1246,22 +1229,30 @@ are better, as they combine lower loads or power variance with less actuator act
 highlights one group of controllers and shows the others pale for reference.
 
 \begin{figure}[htbp]
-    \centering
-    \subfloat[Bar plot at a pitch rate limit 8\textdegree/s\label{fig:EvalCrit1}]{\includegraphics[width=0.499\textwidth]{figures/figures_WESC25/afig01_IPCMPCbar.eps}}\hfill
-    \subfloat[Pareto plot\label{fig:CtrlCompAll}]{\includegraphics[width=0.499\textwidth]{figures/figures_WESC25/afig01_IPCMPCpareto.eps}}
-    \caption[Evaluation criteria of qLMPC, IPC, and AALC for turbulent wind]{Evaluation criteria of the controllers for turbulent wind (18\,m/s mean, IEC turbulence class~B, second verification set), normalized by the PI baseline with the same pitch rate limit. Panels: qLMPC (top), IPC and AALC (middle), qLMPC combined with IPC (bottom). (a)~Bar plots: blade DEL $C_{\mathrm{DEL},b}$, tower base and top DELs $C_{\mathrm{DEL},t,\mathrm{Base}}$ and $C_{\mathrm{DEL},t,\mathrm{Top}}$, mean power $C_{\bar{P}}$, power standard deviation $C_{\delta P}$, and actuator power $C_\text{Act}$. (b)~Pareto plot: $C_{\mathrm{DEL},b}$ (blue), $C_{\mathrm{DEL},t,\mathrm{Base}}$ (green), $C_{\mathrm{DEL},t,\mathrm{Top}}$ (dark green), and $C_{\delta P}$ (purple) over $C_\text{Act}$ for the pitch rate limits 4\textdegree/s (white markers), 8\textdegree/s (gray), and 13\textdegree/s (black); the controllers of the other panels are shown pale. The dashed ovals enclose all points of one controller; their color matches the background of the same controller in the same panel of the bar plot. The qLMPC on Mdl2 (no model mismatch): tower top fore-aft acceleration instead of the tower base DEL, no blade and tower top DELs, $C_\text{Act}$ with the pitch moment estimated from a model fitted to FAST. The arrow points towards better results.}
-    \label{fig:CtrlCompBarPareto}
+\centering
+\subfloat[Bar plot at a pitch rate limit 8\textdegree/s\label{fig:EvalCrit1}]{\includegraphics[width=0.499\textwidth]{figures/figures_WESC25/afig01_IPCMPCbar.eps}}\hfill
+\subfloat[Pareto plot\label{fig:CtrlCompAll}]{\includegraphics[width=0.499\textwidth]{figures/figures_WESC25/afig01_IPCMPCpareto.eps}}
+\caption[Evaluation criteria of qLMPC, IPC, and AALC for turbulent wind]{Evaluation criteria of the controllers for turbulent wind (18\,m/s mean, IEC turbulence class~B, second verification set), normalized by the PI baseline with the same pitch rate limit. Panels: qLMPC (top), IPC and AALC (middle), qLMPC combined with IPC (bottom). (a)~Bar plots: blade DEL $C_{\mathrm{DEL},b}$, tower base and top DELs $C_{\mathrm{DEL},t,\mathrm{Base}}$ and $C_{\mathrm{DEL},t,\mathrm{Top}}$, mean power $C_{\bar{P}}$, power standard deviation $C_{\delta P}$, and actuator power $C_\text{Act}$. (b)~Pareto plot: $C_{\mathrm{DEL},b}$ (blue), $C_{\mathrm{DEL},t,\mathrm{Base}}$ (green), $C_{\mathrm{DEL},t,\mathrm{Top}}$ (dark green), and $C_{\delta P}$ (purple) over $C_\text{Act}$ for the pitch rate limits 4\textdegree/s (white markers), 8\textdegree/s (gray), and 13\textdegree/s (black); the controllers of the other panels are shown pale. The dashed ovals enclose all points of one controller; their color matches the background of the same controller in the same panel of the bar plot. The qLMPC on Mdl2 (no model mismatch): tower top fore-aft acceleration instead of the tower base DEL, no blade and tower top DELs, $C_\text{Act}$ with the pitch moment estimated from a model fitted to FAST. The arrow points towards better results.}
+\label{fig:CtrlCompBarPareto}
 \end{figure}
-The two top panels show the qLMPC schemes. On Mdl2, i.e.\ without model mismatch (yellow background), the power standard deviation is reduced by 39\% and the standard deviation of the tower fore-aft acceleration by 54\%. This is the setup used in \cite{dittmer2021velocity} to investigate the potential of the velocity-based qLMPC. The Verif.~2 wind field differs from the test case of Section~\ref{quasiLPVMPCResults} and falls below rated wind speed several times, so the improvements are smaller than the 74\% and 90\% reported there at 8\textdegree/s. The actuator power increases by a factor of 4.4, as the qLMPC compensates the wind fluctuations with fast pitch action, which might well be worth the additional actuator usage. These improvements, however, could not be replicated on FAST (orange background): the qLMPC with notch filters still reduces the power standard deviation by 33\%, but increases the tower DEL by 33\% and requires the highest actuator power of all controllers without IPC, 5.3 times that of the PI baseline. The smooth design (pink), which uses a longer controller sample time and a ramped pitch reference to make the qLMPC less aggressive, trades part of the power smoothing, a reduction by 24\%, for considerably less pitch activity: its actuator power of 2.5 is the lowest of all controllers, and the tower DEL increase is halved to 16\%.
+The two top panels show the qLMPC schemes. On Mdl2, i.e.\ without model mismatch (yellow background), the power standard deviation is reduced by 39\% and the standard deviation of the tower fore-aft acceleration by 54\%. This is the setup used in \cite{dittmer2021velocity} to investigate the potential of the velocity-based qLMPC. The Verif.~2 wind field differs from the test case of Section~\ref{quasiLPVMPCResults} and falls below rated wind speed several times, so the improvements are smaller than the 90\% and 74\% reported there at 8\textdegree/s. The actuator power increases by a factor of 4.4, as the qLMPC compensates the wind fluctuations with fast pitch action, which might well be worth the additional actuator usage. These improvements, however, could not be replicated on FAST (orange background): the qLMPC with notch filters still reduces the power standard deviation by 33\%, but increases the tower DEL by 33\% and requires the highest actuator power of all controllers without IPC, 5.3 times that of the PI baseline. The smooth design (pink), which uses a longer controller sample time and a ramped pitch reference to make the qLMPC less aggressive, trades part of the power smoothing, a reduction by 24\%, for considerably less pitch activity: its actuator power of 2.5 is the lowest of all controllers, and the tower DEL increase is halved to 16\%.
 
-The middle panels visualize the IPC and the AALC, which act on the blade loads. The IPC, highlighted with a wider, yellowish oval as it was optimized for each rate limit, reduces the blade DEL from 0.87 at 4\textdegree/s to 0.80 at 8\textdegree/s; 13\textdegree/s brings no further benefit, as the gains optimized for 13\textdegree/s and 8\textdegree/s are almost identical. The tower DEL increases slightly with the rate limit, from 1.03 to 1.06, and the power standard deviation remains at unity. The AALC lies below the IPC curve, i.e., it achieves the larger blade load reduction at a lower pitch actuator power, 3.8 compared with 5.0, as the trailing edge flaps take over part of the load reduction. This is its main advantage, as the further reduction is only 2\% for the blade DEL and 4\% for the tower top DEL.
+The middle panels visualize the IPC and the AALC, which act on the blade loads. The IPC, highlighted with a wider, yellowish oval as it was optimized for each rate limit, reduces the blade DEL from 0.87 at 4\textdegree/s to 0.80 at 8\textdegree/s; 13\textdegree/s brings no further benefit, as the gains optimized for 13\textdegree/s and 8\textdegree/s are almost identical. The tower DEL increases slightly with the rate limit, from 1.03 to 1.06, and the power standard deviation remains at unity. The AALC lies below the IPC curve, i.e., it achieves the larger blade load reduction at a lower pitch actuator power, 3.8 compared with 5.0, as the trailing edge flaps take over part of the load reduction. This is its main advantage, as the further reduction is only 2 percentage points for the blade DEL and 4 percentage points for the tower top DEL.
 
 The bottom panels depict the combination of qLMPC and IPC. Compared with the pale qLMPC curves, adding IPC mainly shifts the blade DEL downwards and the actuator power to the right, while the tower base DEL and the power standard deviation hardly change and the tower top DEL increases by about 8\%. The smooth design combined with IPC lies at about the actuator power of the AALC, 3.8, and below that of the IPC, 5.0. Its blade DEL of 0.85 comes close to the 0.80 of the IPC alone, and it additionally reduces the power standard deviation by about 25\%, which neither IPC nor AALC achieve. As the IPC gains were only scaled by hand on the notch filter design and not retuned for the smooth design (Section~\ref{sec:qLMPCFAST}), part of the remaining blade DEL difference may be due to the tuning. Its tower DEL, however, is about 11\% higher than with IPC.
-
-These summary plots show that IPC and AALC are the two investigated approaches suitable for blade load reduction, with AALC achieving the best blade DEL at a moderate actuator power by offloading part of the pitch action onto the trailing edge flaps. The qLMPC is the only approach that reduces the power variance, and it keeps this property in the presence of model mismatch, with a reduction of about a third on FAST compared with about 40\% on Mdl2. Its tower load reduction without model mismatch, however, is lost on FAST, where all qLMPC designs increase the tower DEL. The smooth qLMPC combined with IPC is the most balanced qLMPC variant, reducing both the blade DEL and the power standard deviation at an actuator power comparable to IPC and AALC.
 %
-These results show that the qLMPC depends on an accurate representation of the wind acting on the rotor and of the turbine dynamics: despite careful tuning and additional filters, the tower DEL reduction could not be transferred to FAST. A relatively low-hanging fruit would be to stitch a qLPV model from linearized FAST models to investigate whether the additional modes reduce the model mismatch and at least partly recover the tower DEL reduction. Furthermore, all qLMPC designs use the hub height wind speed of the wind field, filtered on FAST, i.e., the wind is assumed to be known exactly. Replacing it with an estimate is a necessary next step, while a wind preview, e.g., from a lidar, combined with a better fitting model might further reduce the loads.
+The summary plots show that IPC and AALC are the two investigated approaches suitable for blade load reduction. The IPC, optimized for each rate limit, reduces the blade DEL from 0.87 at 4\textdegree/s to 0.80 at 8\textdegree/s, while 13\textdegree/s brings no further benefit, as the optimized gains are almost identical. The tower DEL increases slightly, from 1.03 to 1.06, and the power standard deviation remains at unity. The AALC reduces the blade DEL by a further 2 percentage points and the tower top DEL by 4 percentage points. Its main advantage, however, is the lower pitch actuator power, 3.8 compared with 5.0, as the trailing edge flaps take over part of the load reduction. Both controllers achieved considerable blade load reductions for the optimization and the verification datasets without wind measurements, and the IPC requires no additional actuation hardware.
 %
-IPC, in contrast, reduces the loads without wind measurements or additional actuation hardware. The IPC and AALC controllers were tuned to reduce the blade loads and achieved considerable reductions for both the optimization and the verification datasets. The tower DEL, so far only a constraint and evaluation criterion, could additionally be included as an optimization objective. As the AALC reduces the blade DEL only 2\% more than IPC alone, its main benefit is the lower pitch actuator power, although the power of the flap actuators is not included in this comparison, and it is questionable whether the additional TEF hardware is justified for current turbine sizes. With increasing turbine size, however, reducing the loads without further increasing the actuator power might become more attractive.
+The qLMPC is the only approach that reduces the power variance, and it keeps this property in the presence of model mismatch, with a reduction of about a third on FAST compared with about 40\% on Mdl2. Its tower load reduction without model mismatch, however, is lost on FAST, where all qLMPC designs increase the tower DEL despite careful tuning and additional filters. This shows that the qLMPC depends on an accurate representation of the wind acting on the rotor and of the turbine dynamics. The smooth qLMPC combined with IPC is the most balanced qLMPC variant: at about the actuator power of the AALC, 3.8, it reaches a blade DEL of 0.85, close to the 0.80 of IPC alone, and additionally reduces the power standard deviation by about 25\%, which neither IPC nor AALC achieve. Its tower DEL, however, is about 11\% higher than with IPC.
 
+Possible directions for future work are:
+\begin{itemize}
+    \item Retuning the IPC gains of the combined smooth qLMPC and IPC design, which were only scaled by hand. This may close part of the remaining blade DEL difference to IPC alone.
+    \item Adding the tower DEL as an optimization objective for IPC and AALC and including the flap actuator power in the AALC comparison. 
+    \item Stitching a qLPV model from linearized FAST models to reduce the model mismatch and recover the qLMPC tower DEL reduction.
+        \item Extending the qLMPC to individual pitch control, e.g., via a Coleman-transformed qLPV model, to replace the separately tuned IPC and coordinate collective and individual pitch actions within one optimization.
+    \item Replacing the exactly known hub height wind speed with an estimate, and possibly adding a lidar wind preview.
+    \item Re-evaluating AALC for larger turbines, where load reduction without additional pitch actuator power becomes more attractive.
+\end{itemize}
+%
 The presented qLMPC exploits that individual wind turbine dynamics are well understood and can be described in closed form as low-dimensional nonlinear ODEs. The following chapter discusses data-driven MPC for wind farms, where wake dynamics are time- and location-dependent and cannot be described by closed-form ODEs, yet must be accounted for in any MPC formulation.

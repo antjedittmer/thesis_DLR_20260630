@@ -110,11 +110,21 @@
 \DeclareRobustCommand{\mlOldBlueDashed}{\tikz[baseline=-0.6ex]\draw[mloldblue, mlline, dash pattern=on 3pt off 2pt] (0,0) -- (0.4,0);}
 \DeclareRobustCommand{\mlOldBlueeDashDot}{\tikz[baseline=-0.6ex]\draw[mloldblue, mlline, dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt] (0,0) -- (0.4,0);}
 \DeclareRobustCommand{\mlYellowDashDot}{\tikz[baseline=-0.6ex]\draw[mlyellow, mlline, dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt] (0,0) -- (0.4,0);}
+\DeclareRobustCommand{\mlRedDashDot}{\tikz[baseline=-0.6ex]\draw[mlred, mlline, dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt] (0,0) -- (0.4,0);}
 
 
 \DeclareRobustCommand{\mlDarkBlueDashed}{\tikz[baseline=-0.6ex]\draw[mldarkblue, mlline, dash pattern=on 3pt off 2pt] (0,0) -- (0.4,0);}
 \DeclareRobustCommand{\mlDarkRedDashed}{\tikz[baseline=-0.6ex]\draw[mldarkred, mlline, dash pattern=on 3pt off 2pt] (0,0) -- (0.4,0);}
 \DeclareRobustCommand{\mlPurpleDashed}{\tikz[baseline=-0.6ex]\draw[mlpurple, mlline, dash pattern=on 3pt off 2pt] (0,0) -- (0.4,0);}
+
+
+% line symbols for the caption of the qLMPC figure (put in the preamble)
+\colorlet{inpgray}{black!45}
+\DeclareRobustCommand{\lgRef}{\tikz[baseline=-0.6ex]\draw[black, line width=1.1pt] (0,0) -- (0.5,0);}
+\DeclareRobustCommand{\lgMeas}{\tikz[baseline=-0.6ex]{\draw[black, line width=1.1pt] (0,0) -- (0.5,0); \fill (0.25,0) circle (2pt);}}
+\DeclareRobustCommand{\lgPred}{\tikz[baseline=-0.6ex]{\draw[black, line width=1.1pt, dashed] (0,0) -- (0.5,0); \draw[thick, fill=white] (0.25,0) circle (2pt);}}
+\DeclareRobustCommand{\lgPast}{\tikz[baseline=-0.6ex]\draw[inpgray, line width=1.1pt] (0,0) -- (0.5,0);}
+\DeclareRobustCommand{\lgOpt}{\tikz[baseline=-0.6ex]\draw[inpgray, line width=1.1pt, dashed] (0,0) -- (0.5,0);}
 
 
 % #1 colour, #2 line pattern, #3 marker path (centred at origin)

@@ -1,4 +1,4 @@
-\chapter{Background} \label{sec:Background}
+\chapter{Background} \label{sec:Background} \thispagestyle{empty}
 
 Simulations can only evaluate the effects of different control algorithms meaningfully if the underlying simulation models reasonably resemble reality. This background chapter provides an overview of the physical models used to describe the behavior of wind in Section~\ref{sec:Wind} and wind turbines in Section~\ref{sec:WindTurbines}. The interaction of wind turbines in farms via wake effects is described in Section~\ref{sec:WakeModels}. Baseline control schemes for both wind turbines and wind farms, against which the designs in this thesis are evaluated, are also presented in these sections. Section~\ref{sec:Control-Theoretic Background} presents the mathematical foundations of the two modeling frameworks used in this thesis, i.e., qLPV for wind turbines and Koopman for wind farms, followed by the MPC framework applied to both.
 
@@ -144,13 +144,13 @@ In this work, the power controller available within TU Delft's FASTTool \cite{mu
 
 \subsubsection{Generator Torque Control}
 
-In Regions I\,1/2 and II, the generator torque is governed by the so-called $k\omega^2$ control law, which is implemented as a tabulated function of the generator speed $\omega_g$. In Region~I\,1/2, the start-up phase just above the cut-in wind speed, see Figure~\ref{fig:WindREgion}, a multiplication factor is applied to compute the reference generator torque $T_{g,\text{ref}}$. In most of Region~II, an optimal factor $K^*$ is multiplied by the square of the rotational speed.
+In Region~II, the generator torque is governed by the so-called $k\omega^2$ control law, which is implemented as a tabulated function of the generator speed $\omega_g$. In Region~I\,1/2, the start-up phase just above the cut-in wind speed, see Figure~\ref{fig:WindREgion}, the reference generator torque $T_{g,\text{ref}}$ increases linearly with the generator speed up to the $k\omega^2$ curve. In most of Region~II, an optimal factor $K^*$ is multiplied by the square of the rotational speed.
 
 The upper portion of Region II, just below the rated wind speed, is referred to as Region~II\,1/2. In this transition zone, a smooth linear interpolation is applied up to the rated rotational speed. This ensures a seamless transition within Region~II while also maintaining compliance with noise emission regulations and limiting excessive mechanical loads. These controller settings, originally defined in \cite{jonkman2009definition}, have been implemented without modifications in \cite{mulders2020wind}, preserving both the algorithmic structure and parameter values.
 
 \subsubsection{Blade Pitch Control} 
 
-In Region III, the collective pitch control strategy relies on a scheduled PI controller, where the proportional and integral gains, $K_P(\omega_g)$ and $K_I(\omega_g)$, are dynamically adjusted based on the generator speed. This adaptive gain scheduling enhances the tracking of the maximum allowable rotor speed. The gain values used in this implementation remain unchanged from those provided in the original FASTTool repository.
+In Region III, the collective pitch control strategy relies on a scheduled PI controller, where the proportional and integral gains, $K_P(\beta)$ and $K_I(\beta)$, are dynamically adjusted based on the blade pitch angle. This gain scheduling compensates for the increasing sensitivity of the aerodynamic power to the pitch angle, $\partial P/\partial \beta$, with increasing wind speed. The gain values used in this implementation remain unchanged from those provided in the original FASTTool repository.
 
 The derivation of these gains follows from \cite{jonkman2009definition}. The difference between the aerodynamic torque $T_r$ and the generator torque $T_g$, with the latter multiplied by the gear ratio $N_g$, is equal to the product of drivetrain inertia $J_{s}$ and the rotor acceleration $\Delta \dot{\omega}_r$:
 
@@ -249,7 +249,7 @@ Table \ref{tab:WFModels} provides an overview of analytical wind farm models and
                 \toprule
                 Analytical Model/Software & Language & Flow Type & Fidelity & Computational Effort\\
                 \midrule
-                Jensen Park &  & \multirow{3}{3cm}{Static 2D parametric} & \multirow{3}{2cm}{Low} & \multirow{3}{3cm}{Seconds}\\
+                Jensen Park &  & \multirow{3}{3cm}{Static parametric} & \multirow{3}{2cm}{Low} & \multirow{3}{3cm}{Seconds}\\
                 Frandsen & Analytic &  &  & \\
                 \textbf{Bastankhah Gaussian} &  &  &  & \\
                 \midrule
@@ -259,8 +259,8 @@ Table \ref{tab:WFModels} provides an overview of analytical wind farm models and
                 \textbf{WFSim} & MATLAB & 2D-NSE & \multirow{2}{2cm}{Medium} & \multirow{2}{3cm}{Minutes to hours}\\
                 FAST.Farm & Fortran & DWM/3D-NSE &  & \\
                 \midrule
-                SOWFA  &  \multirow{3}{2cm}{Fortran} & \multirow{3}{2cm}{LES/3D-NSE} & \multirow{3}{2cm}{High} & \multirow{3}{3cm}{Hours to days}\\
-                PALM & & & &\\
+                SOWFA  & C++ (OpenFOAM) & \multirow{3}{2cm}{LES/3D-NSE} & \multirow{3}{2cm}{High} & \multirow{3}{3cm}{Hours to days}\\
+                PALM & \multirow{2}{2cm}{Fortran} & & &\\
                 EULAG  & & &  &\\
                 \bottomrule
             \end{tabular}
@@ -347,7 +347,7 @@ The wake deflection centerline $\delta_i$ for the far-wake region with $x > x_{0
 \]
 with:
 \[
-K_{\text{ln}}= \ln\left( \frac{(1+\sqrt{c_T })(1.6\sqrt{\frac{8\sigma_{yi}\sigma_{zi}}{D_r^{2} \cos(\gamma_i)}}-\sqrt{c_T })}{(1-\sqrt{c_T })(1.6\sqrt{\frac{8{\sigma_{yi} \sigma_{zi}}}{D_r^{2} \cos(\gamma_i) }}+\sqrt{c_T })} \right)
+K_{\text{ln}}= \ln\left( \frac{(1.6+\sqrt{c_T })(1.6\sqrt{\frac{8\sigma_{yi}\sigma_{zi}}{D_r^{2} \cos(\gamma_i)}}-\sqrt{c_T })}{(1.6-\sqrt{c_T })(1.6\sqrt{\frac{8{\sigma_{yi} \sigma_{zi}}}{D_r^{2} \cos(\gamma_i) }}+\sqrt{c_T })} \right)
 \]
 and wake expansion coefficients $b_y$ and $b_z$ for lateral and vertical wake expansions. The wake expansions $\sigma_{yi}$ and $\sigma_{zi}$ are:
 \[
@@ -356,13 +356,13 @@ and wake expansion coefficients $b_y$ and $b_z$ for lateral and vertical wake ex
 \]
 The far-wake velocity deficit, and consequently the wind speed at a downstream turbine, is calculated using the Gaussian wake model:
 \[
-V_i = V_{i-1}(1 - (1- K_C)e^{-0.5((y-\delta_i)/\sigma_{yi})^2} e^{-0.5((z-z_h)/\sigma_{zi})^2})
+V_{i+1} = V_{i}(1 - (1- K_C)e^{-0.5((y-\delta_i)/\sigma_{yi})^2} e^{-0.5((z-z_h)/\sigma_{zi})^2})
 \]
 where:
 \[
 K_C = \sqrt{1-\frac{c_T \cos(\gamma_i)}{8(\sigma_{yi} \sigma_{zi}/D_r^2)}}
 \]
-and $V_0 = V_{\infty}$, i.e., for the first turbine, $V_1 = V_{\infty}$. Note that the model gives the velocity deficit relative to the freestream wind. Applying it to the wind speed $V_{i-1}$ in front of the upstream turbine is a simplified superposition for turbines in a row.
+and $V_1 = V_{\infty}$ for the first turbine. Here, $x = x_{i+1}-x_i$ is the downstream distance from turbine $i$ to turbine $i+1$. Note that the model gives the velocity deficit relative to the freestream wind. Applying it to the wind speed $V_{i}$ in front of the upstream turbine is a simplified superposition for turbines in a row.
 The turbine power output is then calculated as:
 \[
 P_i(\bm{a}_i,\bm{\gamma}_i) = \frac{1}{2} \rho_a A_r c_{P}(a_i,\gamma_i)(V_{i}(\bm{a}_{i-1},\bm{\gamma}_{i-1}) \cos(\gamma_i))^3
@@ -470,9 +470,10 @@ For closed-loop wind farm control, turbine control inputs are set to minimize th
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.7\textwidth,trim={0 0cm 0cm 0.01cm},clip]{figures/figDirETC/farmCtrl10_PandUr.pdf}
-    \caption{Block diagram of closed-loop wind farm control in WFSim}
+    \caption{Block diagram of closed-loop wind farm control in WFSim.}
     \label{figBlockDiagramFarm}
 \end{figure}
+%{figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}%
 
 The wind farm layout and turbine parameters used in this study are consistent with those in \cite{sharan2022Koopman}, \cite{dittmer2022data}, and \cite{dittmer2023koopman}, upon which this thesis is based.
 
@@ -525,7 +526,7 @@ The following sections introduce the two modeling frameworks applied in this the
 
 \subsection{Quasi-Linear Parameter-Varying Models}
 \label{sec:qLPVmodels}
-As described in the previous section, wind turbine dynamics are characterized by nonlinearities due to aerodynamic and structural effects. To leverage extensive existing linear control and estimation frameworks, Linear Parameter-Varying (LPV) models and their generalized form, quasi-LPV (qLPV) models, can be used to represent nonlinear dynamics through a linear structure with time-varying parameters \cite{hoffmann2014survey}. These scheduling parameters capture the nonlinearity while preserving computational efficiency and physical interpretability. In the context of WECS, qLPV modeling enables systematic controller design across the entire operating range of a turbine without requiring full nonlinear computations at each time step.
+As described in the previous section, wind turbine dynamics are characterized by nonlinearities due to aerodynamic and structural effects. To leverage extensive existing linear control and estimation frameworks, Linear Parameter-Varying (LPV) models and their generalized form, quasi-LPV (qLPV) models, can be used to represent nonlinear dynamics through a linear structure with time-varying parameters \cite{hoffmann2014survey}. The qLPV models with scheduling parameters capture the nonlinearity while preserving computational efficiency and physical interpretability. In the context of WECS, qLPV modeling enables systematic controller design across the entire operating range of a turbine without requiring full nonlinear computations at each time step.
 
 \subsubsection{Standard and Velocity-based qLPV Models}
 \label{sec:qLPVmodelTheory}
@@ -684,7 +685,7 @@ Figure~\ref{fig:koopman-diagram} visualizes the concept of a Koopman operator ap
 \begin{figure}[htb]
     \centering
     \includegraphics[width=0.82\textwidth, trim=0cm 0cm 0cm 0cm, clip]{figures/figuresBlockDiagram_IFAC23/KoopmanDiagram.pdf}
-    \caption{Block diagram of the nonlinear system, lifting function, and linear Koopman operator propagation for an unforced system (adapted from \cite{brunton2016koopman}).} 
+  \caption{Block diagram of the finite-dimensional nonlinear system, lifting function, and infinite-dimensional linear Koopman operator propagation for an unforced system (adapted from \cite{brunton2016koopman}).}
     \label{fig:koopman-diagram}
 \end{figure}
 The solid arrows show the main process flow. The dashed arcs indicate that the original states can be reconstructed from the lifted states and dash-dotted arrows represent the states' links to previous and future states.
@@ -703,7 +704,7 @@ evolves according to the extended dynamics
 \begin{align} \label{eq:KoopStateForced}
     \bm{x}_w(k+1) = \tilde{F}_w(\bm{x}(k), \bm{w}(k)) = \begin{bmatrix} F_w(\bm{x}(k), \bm{w}(k)) \\ S(\bm{w}(k)) \end{bmatrix} = \begin{bmatrix} \bm{x}(k+1) \\ \bm{w}(k+1) \end{bmatrix},
 \end{align}
-where $F_w$ defines the state transition and the input sequence is moved forward by the shift operator $S$, defined by $S\left( (\bm{w}(k))_{k=1}^\infty \right) = (\bm{w}(k+1))_{k=1}^\infty$. The augmented flow map $\tilde{F}_w$ captures both the state transitions and the evolution of the exogenous signal.
+where $F_w$ defines the state transition and the input sequence is moved forward by the shift operator $S$, defined by $S(\bm{w}(k)) = \bm{w}(k+1)$. The augmented flow map $\tilde{F}_w$ captures both the state transitions and the evolution of the exogenous signal.
 
 The Koopman operator acts on the lifted states $\bm{\varphi}_w$ within the function space of the lifting function $g$. In practice, this infinite-dimensional operator is approximated by a finite-dimensional Koopman matrix 
 \begin{align*}
@@ -821,17 +822,17 @@ For EIODMD, data from $n_o$ samples containing the measured state, input, and ou
     \end{bmatrix} \in \mathbb{R}^{(n_x+n_y)\times (n_o-1)}.
 \end{align}
 %
-The matrices $\bm{A}_{\hat{K}}, \bm{B}_{\hat{K}}, \bm{C}_{\hat{K}}$, and $\bm{D}_{\hat{K}}$ can be obtained by solving the optimization problem:
+The matrices $\bm{A}_{\hat{K}}, \bm{B}_{\hat{K}}, \bm{C}_{\hat{K}}$, and $\bm{D}_{\hat{K}}$ can be obtained by solving the optimization problem
 \begin{equation}
-    \min_{\hat{K}} \sum_{k=1}^{n_{o}-1} \left\Vert \begin{bmatrix}
+    \min_{\hat{K}_{\text{EIODMD}}} \sum_{k=1}^{n_{o}-1} \left\Vert \begin{bmatrix}
         \bm{\varphi}(k+1)\\ \bm{y}(k)
-    \end{bmatrix} - \hat{K} \begin{bmatrix}
+    \end{bmatrix} - \hat{K}_{\text{EIODMD}} \begin{bmatrix}
         \bm{\varphi}(k)\\ \bm{w}(k)
     \end{bmatrix} \right\Vert_{2}^{2} \label{eq:ApproxKalman}
 \end{equation}
-with the Koopman matrix defined as:
+with the Koopman matrix of the EIODMD defined as
 \begin{align*}
-    \hat{K} = \begin{bmatrix}
+    \hat{K}_{\text{EIODMD}} = \begin{bmatrix}
         \bm{A}_{\hat{K}} & \bm{B}_{\hat{K}}\\ 
         \bm{C}_{\hat{K}} & \bm{D}_{\hat{K}} 
     \end{bmatrix} \in \mathbb{R}^{(n_g + n_y) \times (n_g + n_w)}.
@@ -849,48 +850,42 @@ The lifting functions are applied to data from the matrices $\bm{X}_{\text{EIODM
     \end{bmatrix} \in \mathbb{R}^{(n_g + n_y) \times (n_o - 1)}. \label{eq:Lplus}
 \end{align}
 %
-The optimization problem \eqref{eq:ApproxKalman} is reformulated as:
-\[
-\min_{\hat{K}} \left\Vert \bm{G}_{+} - \hat{K} \bm{G}_w \right\Vert_{F}^{2},
-\]
-where \( \left\Vert \cdot \right\Vert_{F} \) denotes the Frobenius norm. The analytical solution to this linear least squares problem is:
+The optimization problem \eqref{eq:ApproxKalman} is reformulated as the linear least-squares problem
 \begin{align*}
-    \hat{K} = \bm{G}_{+} \bm{G}_w^{\dagger},
+    \min_{\hat{K}_{\text{EIODMD}}} \left\Vert \bm{G}_{+} - \hat{K}_{\text{EIODMD}} \bm{G}_w \right\Vert_{F}^{2} \quad \Rightarrow \quad \hat{K}_{\text{EIODMD}} = \bm{G}_{+} \bm{G}_w^{\dagger},
 \end{align*}
-where \( ^{\dagger} \) denotes the Moore–Penrose pseudoinverse. For EDMD, only the upper part of the Koopman matrix \( \hat{K} \), denoted as \( \hat{K}_u \), which contains the system and input matrices, is used:
-\begin{align}
-    \hat{K}_u = \begin{bmatrix} \bm{A}_{\hat{K}} & \bm{B}_{\hat{K}} \end{bmatrix}.
-\end{align}
-This matrix can be derived from the following problem:
+with the Frobenius norm $\left\Vert \cdot \right\Vert_{F}$ and the Moore-Penrose pseudoinverse $(\cdot)^{\dagger}$. The EDMD matrix $\hat{K}_{\text{EDMD}}$ is derived from the problem
 \begin{equation}
-    \min_{\hat{K}_u} \sum_{k=1}^{n_{o}-1} \left\Vert
-    \bm{\varphi}(k+1) - \hat{K}_u
+    \min_{\hat{K}_{\text{EDMD}}} \sum_{k=1}^{n_{o}-1} \left\Vert
+    \bm{\varphi}(k+1) - \hat{K}_{\text{EDMD}}
     \begin{bmatrix}
         \bm{\varphi}(k)\\ \bm{w}_u(k)
     \end{bmatrix}
     \right\Vert_{2}^{2}
     \label{eq:ApproxKalmanEDMD}
 \end{equation}
-with the corresponding solution:
+with the corresponding solution
 \begin{align*}
-    \hat{K}_u = \bm{G}_{+,u} \bm{G}_{w,u}^{\dagger},
+    \hat{K}_{\text{EDMD}} = \bm{G}_{+,u} \bm{G}_{w,u}^{\dagger} = \begin{bmatrix} \bm{A}_{\hat{K}} & \bm{B}_{\hat{K}} \end{bmatrix} \in \mathbb{R}^{n_g\times (n_g + n_{w_u})},
 \end{align*}
-where \( \bm{G}_{+,u} \) is the upper part of the matrix \( \bm{G}_{+} \), as defined in Equation~\eqref{eq:Lplus}, i.e., the concatenation of samples of the vector \( \bm{\varphi} \) at different time steps. The input is denoted \( \bm{w}_u \), as it differs from the input used for EIODMD. The matrix $\bm G_{w,u}$ is built from $\bm\varphi$ and $\bm w_u$.
+where $\bm{G}_{+,u}$ is the upper part of the matrix $\bm{G}_{+}$, as defined in Equation~\eqref{eq:Lplus}, i.e., the concatenation of samples of the vector $\bm{\varphi}$ at different time steps. The input is denoted $\bm{w}_u$, as it differs from the input used for EIODMD. The matrix $\bm{G}_{w,u}$ is built from $\bm{\varphi}$ and $\bm{w}_u$. Note that the Koopman operator is square and that $\hat{K}_{\text{EDMD}}$ is not square but rectangular, as it also contains the input matrix; following \cite{korda2018linear}, it is nevertheless referred to as a Koopman matrix in this thesis. The relation to the square Koopman matrix of an extended state including the inputs is discussed in Section~\ref{sec:Koopman-Based Identification of qLPV Models}.
 %
 Figure~\ref{fig:BlockEDMDEIODMD} shows the inputs and outputs of the EDMD and EIODMD models.
 \begin{figure}[h]
     \centering
-    \subfloat[EDMD]{%
+    \subfloat[EDMD, 6th-order model, outputs: estimated wind speeds $\hat{V}_{r1}$ and $\hat{V}_{r2}$]{%
         \includegraphics[width=0.35\textwidth, trim=0 0 0 0.5cm, clip]
         {figures/figuresBlockDiagram_IFAC23/farm1_OL2.pdf}}%
     \hspace{0.05\textwidth}
-    \subfloat[EIODMD]{%
+    \subfloat[EIODMD, 21st-order model, outputs: estimated farm power $\hat{P}_\text{WF}$]{%
         \includegraphics[width=0.35\textwidth, trim=0 0 0 0.55cm, clip]
         {figures/figuresBlockDiagram_IFAC23/EIODMD.pdf}}
-    \caption{Inputs and outputs of the EDMD and EIODMD models with lifted states $\bm{\varphi}$ based on effective wind speeds $V_{r1}$ and $V_{r2}$.}
+    \caption{Inputs and outputs of the EDMD and EIODMD models with lifted states $\bm{\varphi}$ based on effective wind speeds $V_{r1}$ and $V_{r2}$ (EDMD) and additional lifting functions (EIODMD).}
     \label{fig:BlockEDMDEIODMD}
 \end{figure}
-%
+%MPCschematicWT.pdf
+
+% {figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}%
 The states used to construct both models are the effective wind speeds acting on the turbines, specifically \( V_{r1} \) and \( V_{r2} \), along with lifted states derived from them. The squares and cubes of the effective wind speeds are utilized as they correspond to aerodynamic force and power dependencies.  The lifted state vector of the AIC scheme's EDMD model is therefore:
 \begin{align*}
     \bm{\varphi} = [V_{r1} \quad V_{r2} \quad V^2_{r1} \quad V^2_{r2} \quad  V^3_{r1} \quad V^3_{r2}]^T \in \mathbb{R}^6.
@@ -913,53 +908,56 @@ using ODEs, making first-principles-based control strategies more appropriate, w
 %The following section explores the use of the qLPV framework, which leverages known turbine physics for efficient and reliable control design.
 
 \subsection{Model Predictive Control}
-Model Predictive Control (MPC) is an optimization-based control strategy that computes control inputs by repeatedly solving a finite-horizon optimal control problem online, see, e.g., \cite{rawlings2017model}, for a detailed description. At each discrete time step $k$, a sequence of future control inputs is determined by minimizing a cost function $J$ over a prediction horizon of $n_h$ steps, subject to the system dynamics and any state and input constraints. The general MPC problem takes the form:
+Model Predictive Control (MPC) is an optimization-based control strategy that computes control inputs by repeatedly solving a finite-horizon optimal control problem online, see, e.g., \cite{rawlings2017model} for a detailed description. At each discrete time step $k$, a sequence of future control inputs is determined by minimizing a cost function $J$ over a prediction horizon of $n_h$ steps, subject to the system dynamics as well as state and input constraints. The general MPC problem takes the form:
 \begin{equation}\label{eqMPCGeneral}
     \begin{aligned}
         \underset{\bm{U}(k)}{\text{min}}\quad
         J(\bm{U}(k))
         &= \sum\limits_{j=0}^{n_h-1}
         \left(
-        \bm{x}(k+j)^T \bm{Q}\,\bm{x}(k+j)
+        \bm{x}(k+j+1)^T \bm{Q}\,\bm{x}(k+j+1)
         + \bm{u}(k+j)^T \bm{R}\,\bm{u}(k+j)
         \right) \\
+        &= \bm{X}(k)^T \left(\bm{I}_{n_h} \otimes \bm{Q}\right) \bm{X}(k) + \bm{U}(k)^T \left(\bm{I}_{n_h} \otimes \bm{R}\right) \bm{U}(k) \\
         \text{subject to}\quad
-        &\bm{x}(k+j+1)
-        = f(\bm{x}(k+j),\bm{u}(k+j)),\\
-        &\qquad j \in \{0,1,\dots,n_h-1\}.
+        & \bm{x}(k+j+1) = f(\bm{x}(k+j),\bm{u}(k+j)), \\
+        & \bm{x}(k+j+1) \in \mathcal{X}, \quad \bm{u}(k+j) \in \mathcal{U}, \quad j \in \{0,1,\dots,n_h-1\},
     \end{aligned}
 \end{equation}
-where $\bm{x}$ and $\bm{u}$ denote the state and input vectors, $\bm{Q}$ is a positive semi-definite and $\bm{R}$ a positive definite weighting matrix penalizing state deviation and control effort, respectively. The vector $\bm{U}$ contains the values of the input vector at all samples of the prediction horizon and the vector $\bm{X}$ the corresponding state vectors:
+where $\bm{x} \in \mathbb{R}^{n_x}$ and $\bm{u} \in \mathbb{R}^{n_u}$ denote the state and input vectors, $\bm{Q}\in \mathbb{R}^{n_x \times n_x}$ is a positive semi-definite and $\bm{R}\in \mathbb{R}^{n_u \times n_u}$ a positive definite weighting matrix penalizing state deviation and control effort, respectively. In vector formulation, the vector $\bm{U}$ contains the values of the input vector at all samples of the prediction horizon and the vector $\bm{X}$ the corresponding state vectors:
 \begin{align*}
     \bm{U}(k) &= \begin{bmatrix} \bm{u}(k)^T \quad \bm{u}(k+1)^T \quad \ldots \quad  \bm{u}(k+n_h-1)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_u },\\
-    \bm{X}(k) &= \begin{bmatrix} \bm{x}(k)^T \quad \bm{x}(k+1)^T \quad \ldots \quad  \bm{x}(k+n_h-1)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_x }.
+    \bm{X}(k) &= \begin{bmatrix} \bm{x}(k+1)^T \quad \bm{x}(k+2)^T \quad \ldots \quad  \bm{x}(k+n_h)^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_x }.
 \end{align*}
 %
-Only the first element of the optimal input sequence is applied, after which the horizon is shifted forward and the problem is solved again, following the receding horizon principle. Therefore, of the calculated values of the horizon only the first sample is directly used, but all values of the horizon of the current control input are stored to be used for a warm start in the next step.
-
-The original formulation of MPC, as provided in Equation~\eqref{eqMPCGeneral}, penalizes the amplitude of state and control values. The wind farm MPC controller, however, aims to minimize the power reference tracking error, instead of the states, as well as the actuator activity, instead of the actuator amplitude. Hence, the cost function $J$ is formulated based on the tracking error trajectory $\bm{E}(k)$ and the input trajectory $\Delta \bm{U}(k)$ for the $n_h$ sample steps of the prediction horizon:
+Only the first element of the optimal input sequence is applied, after which the horizon is shifted forward and the problem is solved again, following the receding horizon principle. The complete optimized input trajectory is stored and used as a warm start in the next time step. The original formulation of MPC, as provided in Equation~\eqref{eqMPCGeneral}, penalizes the amplitude of state and control values. The wind farm MPC controller, as visualized in Figure~\ref{figBlockDiagramMPC}, however, aims to minimize the power reference tracking error, instead of the states, as well as the actuator activity, instead of the actuator amplitude. 
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.95\textwidth,trim={0 .50cm 0.3cm 0.3cm},clip]{figures/figuresBlockDiagram_IFAC23/MPCschematicWF.pdf}
+    \caption[Receding-horizon principle of the wind farm MPC.]{Receding-horizon principle of the wind farm MPC: at time step $k$, the input trajectory $\bm{U}$ is optimized over the prediction horizon $n_h$ to minimize a weighted quadratic cost of the input increments $\Delta\bm{U}$ and the tracking error trajectory $\bm{E}$, formed from the differences $e = P_{\text{ref}} - \hat{P}_{\text{WF}}$.}
+    \label{figBlockDiagramMPC}
+\end{figure}
+% \caption[Schematic visualization of the wind farm MPC]{Schematic visualization of the wind farm MPC: at time step $k$, the input trajectory $\bm{U}$ is optimized over the prediction horizon $n_h$ to minimize a weighted sum of the input increments $\Delta\bm{U}$ and the tracking errors $e = P_{\text{ref}} - \hat{P}_{\text{WF}}$.}
+Hence, the cost function~$J$ is formulated based on the tracking error trajectory~$\bm{E}(k)$ and the input trajectory~$\Delta \bm{U}(k)$ for the $n_h$ sample steps of the prediction horizon:
 \begin{align} \label{eqObjFun1}
     \begin{array}{l} 
-        \underset{\bm{U}(k)}{\text{min }} J(\bm{U}(k)) = \bm{E}(k)^T \bm{Q}\bm{E}(k) +\Delta \bm{U}(k)^T \bm{R} \Delta \bm{U}(k) \\
-        \text{subject to Equation } \eqref{eqLinWF}, \quad   j \in \{0, 1, \dots, n_h-1\}
+        \underset{\bm{U}(k)}{\text{min }} J(\bm{U}(k)) = \bm{E}(k)^T \bm{Q}_{\text{WF}}\bm{E}(k) +\Delta \bm{U}(k)^T \bm{R}_{\text{WF}} \Delta \bm{U}(k) \\
+        \text{subject to Equation } \eqref{eqLinWF}, \;  j \in \{0, 1, \dots, n_h-1\}
     \end{array}
 \end{align}
 %
-with the weighting matrices $\bm{Q}$ and $\bm{R}$. The trajectory of the farm power tracking error $\bm{E}$ is:
+with the weighting matrices $\bm{Q}_{\text{WF}} \in \mathbb{R}^{n_h \times n_h}$ and $\bm{R}_{\text{WF}}\in \mathbb{R}^{n_{h}n_u \times n_{h}n_u}$. Note that no state constraints are used in this thesis. Input constraints are omitted here for brevity, and explained in detail later. The trajectory of the farm power tracking error $\bm{E}$ is:
 \begin{align*}
     \bm{E}(k) = \begin{bmatrix} e(k+1) & e(k+2) & \dots & e(k + n_h) \end{bmatrix}^T \in \mathbb{R}^{n_h },
 \end{align*}
 where the power reference tracking error at time step $k$ on the farm level is calculated as 
 \begin{align*}
-    e(k) = P_{\text{ref}}(k) - P_{\text{WF}}(k). 
+    e(k) = P_{\text{ref}}(k) - \hat{P}_{\text{WF}}(k). 
 \end{align*}
 %
-The change in control inputs $\Delta \bm{U}$ is calculated as:
+The change in control inputs $\Delta \bm{U} \in \mathbb{R}^{n_h n_u }$ is calculated as:
 \begin{align*}
-    \Delta \bm{U}(k) = \begin{bmatrix} (\bm{u}(k) - \bm{u}(k-1))^T \;\; (\bm{u}(k+1) - \bm{u}(k))^T \;\;\ldots\;\;  (\bm{u}(k+n_h - 1) - \bm{u}(k + n_h - 2))^T \end{bmatrix}^T \in \mathbb{R}^{n_h n_u },
+    \Delta \bm{U}(k) = \begin{bmatrix} (\bm{u}(k) - \bm{u}(k-1))^T \; (\bm{u}(k+1) - \bm{u}(k))^T \;\ldots\;  (\bm{u}(k+n_h - 1) - \bm{u}(k + n_h - 2))^T \end{bmatrix}^T ,
 \end{align*}
 with the vector $\bm{u}(k) \in \mathbb{R}^{n_u }$ containing all control inputs for all turbines at time~$k$.
-
-This baseline MPC scheme is compared with Koopman-based MPC, i.e., an MPC based on a linear wind farm model derived using DMD. Koopman models are used to estimate the effective wind speeds (adaptive AIC) or to predict the farm power directly (WRC-AIC), rather than assuming that the measurements are available. To identify the Koopman models, known physical relationships of the NSE are exploited when choosing the lifted states.
-
-The next chapter describes in detail the setup of the two qLPV wind turbine models used for the wind turbine qLMPC.
+This baseline MPC scheme is compared with Koopman-based MPC using wind farm models derived with DMD. Koopman models are used to estimate the effective wind speeds (adaptive AIC) or to predict the farm power directly (WRC-AIC) over the length of the prediction horizon. For wind turbines, qLPV models based on physical principles are deployed for this purpose. The next chapter describes in detail the setup of the two qLPV wind turbine models used for the wind turbine qLMPC.
