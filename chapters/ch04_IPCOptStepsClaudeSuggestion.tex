@@ -1,0 +1,11 @@
+% Suggested replacement for the enumeration of the IPC optimization steps
+% (chapters/04_WindTurbineControl_02_notBold.tex, Subsection IPC Parameter
+% Optimization). Checked against Combined-IPC-TEFC-for-Load-Reduction-of-Wind-Turbines,
+% Main/optimizeIPC_PI_RateLimits.m and reproduceIPC_FadeInOpt.m.
+% The K_D sentence could not be verified from the code or the stored results
+% (K_D of the IPC is fixed at 0 there); keep it only if that run exists.
+The IPC PI controller optimization presented in this thesis consists of two optimization steps for each pitch rate limit:
+\begin{enumerate}
+    \item In the first step, the proportional and integral gains of the IPC are optimized with the Nelder-Mead simplex algorithm implemented in MATLAB's \textit{fminsearch.m} to reduce the blade DEL. A joint optimization of the derivative gain with the other two gains was also tried for a pitch rate limit of 8\textdegree/s. However, as the resulting derivative gain $K_{\text{D,IPC}}$ was only negligibly larger than zero, only the gains $K_{\text{P,IPC}}$ and $K_{\text{I,IPC}}$ are tuned.
+    \item In the second step, the sequential quadratic programming algorithm of MATLAB's \textit{fmincon.m} is started from this result and minimizes the same cost function subject to the constraint that the tower base DEL must not exceed the value obtained with the baseline controller only, i.e., without IPC, at the same pitch rate limit.
+\end{enumerate}

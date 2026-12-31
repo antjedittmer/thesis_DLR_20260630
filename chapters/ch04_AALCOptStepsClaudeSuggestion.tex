@@ -1,0 +1,14 @@
+% Suggested replacement for the description of the AALC gain optimization
+% (chapters/04_WindTurbineControl_02_notBold.tex). Checked against
+% Combined-IPC-TEFC-for-Load-Reduction-of-Wind-Turbines/Main: optimizeIPC_PI_RateLimits.m,
+% reproduceIPC_FadeInOpt.m, runAALC_BelowRated.m and the results in
+% Main/Post_processing (TEF_RL08_*, IPCfade_RL08_IPC_TEF_KP_*, AALCbelow_*).
+% K_I,TEFC was fixed at 0 in all these runs (only K_D,TEFC was optimized once,
+% result 0.0017); keep "neither changed considerably" only if K_I was tested
+% elsewhere (e.g. in dittmer2024combined).
+As for IPC, the AALC gains at 18\,m/s are optimized with \textit{fminsearch} followed by \textit{fmincon} with the tower constraint, for the pitch rate limit of 8\textdegree/s and with the fade-in of the IPC and TEF inputs. The procedure is as follows:
+\begin{enumerate}
+    \item A preliminary optimization of the proportional TEFC gain $K_{\text{P,TEFC}}$ is run with fixed IPC gains ($K_{\text{P,IPC}} = 0.62$, $K_{\text{I,IPC}} = 0.32$, from an IPC optimization before the fade-in was introduced). The integral and derivative gains of the TEFC, $K_{\text{I,TEFC}}$ and $K_{\text{D,TEFC}}$, are set to zero; a joint optimization of $K_{\text{D,TEFC}}$ resulted in a value close to zero ($K_{\text{D,TEFC}} = 0.002$) without a noticeable decrease of the cost. For this optimization step, only \textit{fminsearch} is used, resulting in $K_{\text{P,TEFC}} = 0.24$.
+    \item The proportional and integral gains of the IPC and the proportional gain of the TEFC are optimized jointly at 18\,m/s, starting from the IPC gains optimized for 8\textdegree/s ($K_{\text{P,IPC}} = 1.22$, $K_{\text{I,IPC}} = 0.37$) and $K_{\text{P,TEFC}} = 0.24$ from the preliminary optimization. In this step, \textit{fminsearch} is followed by \textit{fmincon}. As the result of \textit{fminsearch} already satisfies the tower constraint, \textit{fmincon} does not change it.
+\end{enumerate}
+Below rated, the three gains are optimized jointly for each of the wind speeds 4, 6 and 8\,m/s, with \textit{fminsearch} only, since the tower DEL decreases below rated anyway and the tower constraint is not needed. The optimization is started from the initial gains of \cite{dittmer2024combined}, i.e., a purely integral IPC and a purely proportional TEFC, each with a gain of one.
